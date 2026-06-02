@@ -14,6 +14,7 @@
     if (!button || !menu) return;
 
     menu.classList.toggle('hidden', !open);
+    menu.setAttribute('aria-hidden', String(!open));
     button.setAttribute('aria-expanded', String(open));
     document.body.classList.toggle('overflow-hidden', open);
 
@@ -29,7 +30,9 @@
       if (!button || !menu || button.dataset.mobileNavReady === 'true') return;
 
       button.dataset.mobileNavReady = 'true';
-      button.addEventListener('click', () => {
+      button.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
         const isOpen = button.getAttribute('aria-expanded') === 'true';
         setMenuOpen(nav, !isOpen);
       });
@@ -43,15 +46,16 @@
         if (!nav.contains(event.target)) setMenuOpen(nav, false);
       });
 
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') setMenuOpen(nav, false);
+      });
+
       window.addEventListener('resize', () => {
         if (window.innerWidth >= 1024) setMenuOpen(nav, false);
       });
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setupMobileNav);
-  } else {
-    setupMobileNav();
-  }
+  setupMobileNav();
+  document.addEventListener('DOMContentLoaded', setupMobileNav);
 })();
