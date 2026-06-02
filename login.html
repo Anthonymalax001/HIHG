@@ -7,366 +7,326 @@
     <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/feather-icons"></script>
-    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
     <style>
         .login-bg {
-            background: linear-gradient(135deg, rgba(30, 58, 138, 0.95) 0%, rgba(79, 70, 229, 0.95) 100%);
+            background: linear-gradient(135deg, #1e3a8a 0%, #4f46e5 100%);
+        }
+        .tab-active {
+            border-bottom: 2px solid #4f46e5;
+            color: #4f46e5;
+            font-weight: 600;
+        }
+        .tab-inactive {
+            border-bottom: 2px solid transparent;
+            color: #6b7280;
         }
         .input-field:focus {
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+            border-color: #6366f1;
+            outline: none;
+        }
+        .card-hover {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
         }
     </style>
 </head>
 <body class="font-sans antialiased">
-    <!-- Navigation (same as index.html) -->
-    <nav class="bg-white/90 backdrop-blur-md shadow-md fixed w-full z-20">
+
+    <nav class="bg-white/10 backdrop-blur-md fixed w-full z-20 border-b border-white/20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between h-16">
-                <div class="flex items-center">
-                    <div class="flex-shrink-0 flex items-center">
-                        <img class="h-10 w-auto" src="http://static.photos/education/200x200/10" alt="School Logo">
-                        <span class="ml-2 text-xl font-bold text-indigo-900">Kisasi Secondary</span>
-                    </div>
+                <div class="flex items-center gap-3">
+                    <img class="h-9 w-9 rounded-full object-cover border-2 border-white/30" src="media/img1.jpg" alt="School Logo">
+                    <span class="text-lg font-bold text-white">Kisasi Secondary</span>
                 </div>
-                <div class="hidden md:ml-6 md:flex md:items-center md:space-x-8">
-                    <a href="index.html" class="nav-link text-gray-700 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Home</a>
-                    <a href="about.html" class="nav-link text-gray-700 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">About</a>
-                    <a href="academics.html" class="nav-link text-gray-700 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Academics</a>
-                    <a href="admissions.html" class="nav-link text-gray-700 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">Admissions</a>
-                    <a href="news.html" class="nav-link text-gray-700 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-300">News & Events</a>
-                    <a href="login.html" class="bg-indigo-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-indigo-700 transition duration-300 flex items-center">
-                        <i data-feather="log-in" class="w-4 h-4 mr-2"></i> Portals
-                    </a>
-                </div>
-                <div class="-mr-2 flex items-center md:hidden">
-                    <button type="button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-700 hover:text-white hover:bg-indigo-600 focus:outline-none transition duration-300">
-                        <i data-feather="menu"></i>
-                    </button>
+                <div class="hidden md:flex md:items-center md:space-x-6">
+                    <a href="index.html" class="text-white/80 hover:text-white px-3 py-2 text-sm font-medium transition">Home</a>
+                    <a href="about.html" class="text-white/80 hover:text-white px-3 py-2 text-sm font-medium transition">About</a>
+                    <a href="academics.html" class="text-white/80 hover:text-white px-3 py-2 text-sm font-medium transition">Academics</a>
+                    <a href="admissions.html" class="text-white/80 hover:text-white px-3 py-2 text-sm font-medium transition">Admissions</a>
+                    <a href="news.html" class="text-white/80 hover:text-white px-3 py-2 text-sm font-medium transition">News</a>
                 </div>
             </div>
         </div>
     </nav>
 
-    <!-- Login Section -->
-    <div class="login-bg min-h-screen flex items-center justify-center pt-16 pb-12 px-4 sm:px-6 lg:px-8">
-        <div class="max-w-md w-full space-y-8 bg-white rounded-xl shadow-xl overflow-hidden">
-            <!-- Portal Selection Tabs -->
-            <div class="flex border-b">
-                <button id="student-tab" class="flex-1 py-4 px-1 text-center border-b-2 font-medium text-sm focus:outline-none border-indigo-500 text-indigo-600">
-                    <i data-feather="user" class="w-4 h-4 inline mr-2"></i> Student/Parent
-                </button>
-                <button id="teacher-tab" class="flex-1 py-4 px-1 text-center border-b-2 font-medium text-sm focus:outline-none border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">
-                    <i data-feather="book" class="w-4 h-4 inline mr-2"></i> Teacher
-                </button>
-                <button id="admin-tab" class="flex-1 py-4 px-1 text-center border-b-2 font-medium text-sm focus:outline-none border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">
-                    <i data-feather="settings" class="w-4 h-4 inline mr-2"></i> Admin
-                </button>
+    <div class="login-bg min-h-screen flex items-center justify-center px-4 pt-16">
+        <div class="absolute inset-0 overflow-hidden pointer-events-none">
+            <div class="absolute -top-40 -right-40 w-80 h-80 bg-white/5 rounded-full"></div>
+            <div class="absolute -bottom-40 -left-40 w-96 h-96 bg-white/5 rounded-full"></div>
+            <div class="absolute top-1/2 left-1/4 w-64 h-64 bg-indigo-400/10 rounded-full"></div>
+        </div>
+
+        <div class="relative w-full max-w-md">
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-white/20 rounded-full mb-4 backdrop-blur-sm">
+                    <i data-feather="shield" class="w-8 h-8 text-white"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-white">School Portals</h1>
+                <p class="text-white/70 text-sm mt-1">Kisasi Secondary School</p>
             </div>
 
-            <div class="px-8 py-8">
-                <!-- Student/Parent Login Form (default visible) -->
-                <div id="student-form">
-                    <div class="text-center mb-8">
-                        <h2 class="text-3xl font-extrabold text-gray-900">
-                            Student/Parent Portal
-                        </h2>
-                        <p class="mt-2 text-sm text-gray-600">
-                            Access academic records, fee statements and more
-                        </p>
-                    </div>
-                    <form class="mt-8 space-y-6" action="#" method="POST">
-                        <input type="hidden" name="remember" value="true">
-                        <div class="rounded-md shadow-sm space-y-4">
-                            <div>
-                                <label for="adm-number" class="sr-only">Admission Number</label>
-                                <div class="relative">
-                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                        <i data-feather="hash" class="h-5 w-5 text-gray-400"></i>
-                                    </div>
-                                    <input id="adm-number" name="adm-number" type="text" required class="input-field pl-10 block w-full px-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="Admission Number">
-                                </div>
+            <div class="bg-white rounded-2xl shadow-2xl overflow-hidden card-hover">
+
+                <div class="flex border-b border-gray-100">
+                    <button id="tab-parent" onclick="switchTab('parent')"
+                        class="flex-1 py-4 text-sm font-medium tab-active flex items-center justify-center gap-2">
+                        <i data-feather="users" class="w-4 h-4"></i> Parent / Student
+                    </button>
+                    <button id="tab-teacher" onclick="switchTab('teacher')"
+                        class="flex-1 py-4 text-sm font-medium tab-inactive flex items-center justify-center gap-2">
+                        <i data-feather="book-open" class="w-4 h-4"></i> Teacher
+                    </button>
+                </div>
+
+                <div class="px-8 py-8">
+
+                    <!-- Parent/Student Form -->
+                    <div id="form-parent">
+                        <div class="text-center mb-6">
+                            <div class="inline-flex items-center justify-center w-12 h-12 bg-indigo-50 rounded-full mb-3">
+                                <i data-feather="users" class="w-6 h-6 text-indigo-600"></i>
                             </div>
-                            <div>
-                                <label for="password" class="sr-only">Password</label>
-                                <div class="relative">
-                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                        <i data-feather="lock" class="h-5 w-5 text-gray-400"></i>
-                                    </div>
-                                    <input id="password" name="password" type="password" required class="input-field pl-10 block w-full px-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="Password">
-                                </div>
-                            </div>
+                            <h2 class="text-xl font-bold text-gray-900">Parent / Student Portal</h2>
+                            <p class="mt-1 text-sm text-gray-500">Use your student's name and admission number</p>
                         </div>
-
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center">
-                                <input id="remember-me" name="remember-me" type="checkbox" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                                <label for="remember-me" class="ml-2 block text-sm text-gray-900">
-                                    Remember me
-                                </label>
+                        <div class="space-y-4">
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i data-feather="user" class="h-4 w-4 text-gray-400"></i>
+                                </div>
+                                <input id="parent-name" type="text" placeholder="Student Full Name"
+                                    class="input-field pl-10 w-full px-3 py-3 border border-gray-200 rounded-xl text-sm bg-gray-50 focus:bg-white transition">
                             </div>
-
-                            <div class="text-sm">
-                                <a href="#" class="font-medium text-indigo-600 hover:text-indigo-500">
-                                    Forgot password?
-                                </a>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i data-feather="hash" class="h-4 w-4 text-gray-400"></i>
+                                </div>
+                                <input id="parent-admno" type="text" placeholder="Admission Number"
+                                    class="input-field pl-10 w-full px-3 py-3 border border-gray-200 rounded-xl text-sm bg-gray-50 focus:bg-white transition">
                             </div>
-                        </div>
-
-                        <div>
-                            <button type="submit" class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-300">
-                                <span class="absolute left-0 inset-y-0 flex items-center pl-3">
-                                    <i data-feather="log-in" class="h-5 w-5 text-indigo-300 group-hover:text-indigo-200"></i>
+                            <div id="parent-error" class="hidden bg-red-50 border border-red-200 text-red-600 text-sm px-4 py-2 rounded-lg"></div>
+                            <button onclick="handleParentLogin()"
+                                class="w-full py-3 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-700 active:scale-95 transition flex items-center justify-center gap-2">
+                                <span id="parent-btn-text">Sign In</span>
+                                <span id="parent-spinner" class="hidden">
+                                    <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                                    </svg>
                                 </span>
-                                Sign in
                             </button>
                         </div>
-                    </form>
-                    <div class="mt-6">
-                        <div class="relative">
-                            <div class="absolute inset-0 flex items-center">
-                                <div class="w-full border-t border-gray-300"></div>
-                            </div>
-                            <div class="relative flex justify-center text-sm">
-                                <span class="px-2 bg-white text-gray-500">
-                                    New to Kisasi?
-                                </span>
-                            </div>
-                        </div>
-
-                        <div class="mt-6">
-                            <a href="admissions.html" class="w-full flex items-center justify-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-300">
-                                <i data-feather="user-plus" class="w-4 h-4 mr-2"></i>
-                                Register for Admission
+                        <div class="mt-6 text-center">
+                            <a href="admissions.html" class="text-sm text-indigo-600 hover:text-indigo-800 font-medium">
+                                New student? Apply for admission →
                             </a>
                         </div>
                     </div>
-                </div>
 
-                <!-- Teacher Login Form (hidden by default) -->
-                <div id="teacher-form" class="hidden">
-                    <div class="text-center mb-8">
-                        <h2 class="text-3xl font-extrabold text-gray-900">
-                            Teacher Portal
-                        </h2>
-                        <p class="mt-2 text-sm text-gray-600">
-                            Submit schemes of work, view timetables and more
-                        </p>
-                    </div>
-                    <form class="mt-8 space-y-6" action="#" method="POST">
-                        <input type="hidden" name="remember" value="true">
-                        <div class="rounded-md shadow-sm space-y-4">
-                            <div>
-                                <label for="teacher-email" class="sr-only">Email address</label>
-                                <div class="relative">
-                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                        <i data-feather="mail" class="h-5 w-5 text-gray-400"></i>
-                                    </div>
-                                    <input id="teacher-email" name="email" type="email" autocomplete="email" required class="input-field pl-10 block w-full px-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="Email address">
-                                </div>
+                    <!-- Teacher Form -->
+                    <div id="form-teacher" class="hidden">
+                        <div class="text-center mb-6">
+                            <div class="inline-flex items-center justify-center w-12 h-12 bg-green-50 rounded-full mb-3">
+                                <i data-feather="book-open" class="w-6 h-6 text-green-600"></i>
                             </div>
-                            <div>
-                                <label for="teacher-password" class="sr-only">Password</label>
-                                <div class="relative">
-                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                        <i data-feather="lock" class="h-5 w-5 text-gray-400"></i>
-                                    </div>
-                                    <input id="teacher-password" name="password" type="password" autocomplete="current-password" required class="input-field pl-10 block w-full px-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="Password">
-                                </div>
-                            </div>
+                            <h2 class="text-xl font-bold text-gray-900">Teacher Portal</h2>
+                            <p class="mt-1 text-sm text-gray-500">Sign in with your school email and password</p>
                         </div>
-
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center">
-                                <input id="remember-teacher" name="remember-teacher" type="checkbox" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                                <label for="remember-teacher" class="ml-2 block text-sm text-gray-900">
-                                    Remember me
-                                </label>
+                        <div class="space-y-4">
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i data-feather="mail" class="h-4 w-4 text-gray-400"></i>
+                                </div>
+                                <input id="teacher-email" type="email" placeholder="Email address"
+                                    class="input-field pl-10 w-full px-3 py-3 border border-gray-200 rounded-xl text-sm bg-gray-50 focus:bg-white transition">
                             </div>
-
-                            <div class="text-sm">
-                                <a href="#" class="font-medium text-indigo-600 hover:text-indigo-500">
-                                    Forgot password?
-                                </a>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i data-feather="lock" class="h-4 w-4 text-gray-400"></i>
+                                </div>
+                                <input id="teacher-password" type="password" placeholder="Password"
+                                    class="input-field pl-10 w-full px-3 py-3 border border-gray-200 rounded-xl text-sm bg-gray-50 focus:bg-white transition">
+                                <button type="button" onclick="togglePassword('teacher-password', this)"
+                                    class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600">
+                                    <i data-feather="eye" class="h-4 w-4"></i>
+                                </button>
                             </div>
-                        </div>
-
-                        <div>
-                            <button type="submit" class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-300">
-                                <span class="absolute left-0 inset-y-0 flex items-center pl-3">
-                                    <i data-feather="log-in" class="h-5 w-5 text-indigo-300 group-hover:text-indigo-200"></i>
+                            <div id="teacher-error" class="hidden bg-red-50 border border-red-200 text-red-600 text-sm px-4 py-2 rounded-lg"></div>
+                            <button onclick="handleTeacherLogin()"
+                                class="w-full py-3 bg-green-600 text-white rounded-xl text-sm font-semibold hover:bg-green-700 active:scale-95 transition flex items-center justify-center gap-2">
+                                <span id="teacher-btn-text">Sign In</span>
+                                <span id="teacher-spinner" class="hidden">
+                                    <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                                    </svg>
                                 </span>
-                                Sign in
                             </button>
                         </div>
-                    </form>
-                </div>
-
-                <!-- Admin Login Form (hidden by default) -->
-                <div id="admin-form" class="hidden">
-                    <div class="text-center mb-8">
-                        <h2 class="text-3xl font-extrabold text-gray-900">
-                            Admin Portal
-                        </h2>
-                        <p class="mt-2 text-sm text-gray-600">
-                            Manage school records, users and content
-                        </p>
                     </div>
-                    <form class="mt-8 space-y-6" action="#" method="POST">
-                        <input type="hidden" name="remember" value="true">
-                        <div class="rounded-md shadow-sm space-y-4">
-                            <div>
-                                <label for="admin-email" class="sr-only">Email address</label>
-                                <div class="relative">
-                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                        <i data-feather="mail" class="h-5 w-5 text-gray-400"></i>
-                                    </div>
-                                    <input id="admin-email" name="email" type="email" autocomplete="email" required class="input-field pl-10 block w-full px-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="Email address">
-                                </div>
-                            </div>
-                            <div>
-                                <label for="admin-password" class="sr-only">Password</label>
-                                <div class="relative">
-                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                        <i data-feather="lock" class="h-5 w-5 text-gray-400"></i>
-                                    </div>
-                                    <input id="admin-password" name="password" type="password" autocomplete="current-password" required class="input-field pl-10 block w-full px-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="Password">
-                                </div>
-                            </div>
-                        </div>
 
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center">
-                                <input id="remember-admin" name="remember-admin" type="checkbox" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                                <label for="remember-admin" class="ml-2 block text-sm text-gray-900">
-                                    Remember me
-                                </label>
-                            </div>
-
-                            <div class="text-sm">
-                                <a href="#" class="font-medium text-indigo-600 hover:text-indigo-500">
-                                    Forgot password?
-                                </a>
-                            </div>
-                        </div>
-
-                        <div>
-                            <button type="submit" class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-300">
-                                <span class="absolute left-0 inset-y-0 flex items-center pl-3">
-                                    <i data-feather="log-in" class="h-5 w-5 text-indigo-300 group-hover:text-indigo-200"></i>
-                                </span>
-                                Sign in
-                            </button>
-                        </div>
-                    </form>
                 </div>
+
+                <div class="px-8 pb-6 text-center">
+                    <p class="text-xs text-gray-400">© 2025 Kisasi Secondary School. All rights reserved.</p>
+                </div>
+            </div>
+
+            <div class="text-center mt-6">
+                <a href="index.html" class="text-white/70 hover:text-white text-sm flex items-center justify-center gap-2 transition">
+                    <i data-feather="arrow-left" class="w-4 h-4"></i> Back to website
+                </a>
             </div>
         </div>
     </div>
 
-    <!-- Footer (same as index.html) -->
-    <footer class="bg-gray-900 text-white py-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
-                <div>
-                    <h3 class="text-lg font-semibold mb-4">Kisasi Secondary</h3>
-                    <p class="text-gray-400">Striving for excellence in education since 1985.</p>
-                    <div class="flex mt-4 space-x-4">
-                        <a href="#" class="text-gray-400 hover:text-white">
-                            <i data-feather="facebook" class="w-5 h-5"></i>
-                        </a>
-                        <a href="#" class="text-gray-400 hover:text-white">
-                            <i data-feather="twitter" class="w-5 h-5"></i>
-                        </a>
-                        <a href="#" class="text-gray-400 hover:text-white">
-                            <i data-feather="instagram" class="w-5 h-5"></i>
-                        </a>
-                        <a href="#" class="text-gray-400 hover:text-white">
-                            <i data-feather="youtube" class="w-5 h-5"></i>
-                        </a>
-                    </div>
-                </div>
-                <div>
-                    <h3 class="text-lg font-semibold mb-4">Quick Links</h3>
-                    <ul class="space-y-2">
-                        <li><a href="about.html" class="text-gray-400 hover:text-white">About Us</a></li>
-                        <li><a href="admissions.html" class="text-gray-400 hover:text-white">Admissions</a></li>
-                        <li><a href="news.html" class="text-gray-400 hover:text-white">News & Events</a></li>
-                        <li><a href="gallery.html" class="text-gray-400 hover:text-white">Gallery</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h3 class="text-lg font-semibold mb-4">Resources</h3>
-                    <ul class="space-y-2">
-                        <li><a href="downloads.html" class="text-gray-400 hover:text-white">Downloads</a></li>
-                        <li><a href="academics.html" class="text-gray-400 hover:text-white">Academic Calendar</a></li>
-                        <li><a href="contact.html" class="text-gray-400 hover:text-white">Contact Us</a></li>
-                        <li><a href="login.html" class="text-gray-400 hover:text-white">Portals</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h3 class="text-lg font-semibold mb-4">Contact</h3>
-                    <address class="text-gray-400 not-italic">
-                        <p class="mb-2">P.O Box 12345-00100</p>
-                        <p class="mb-2">Nairobi, Kenya</p>
-                        <p class="mb-2">Phone: +254 712 345 678</p>
-                        <p class="mb-2">Email: info@kisasi.ac.ke</p>
-                    </address>
-                </div>
-            </div>
-            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
-                <p>&copy; 2023 Kisasi Secondary School. All rights reserved.</p>
-            </div>
-        </div>
-    </footer>
+    <script type="module">
+        import { supabase, loginWithEmail, loginAsParent, getProfile, redirectToDashboard } from './js/supabase.js?v=parent-link-6';
+
+        const params      = new URLSearchParams(window.location.search);
+        const isAdminMode = params.has('admin');
+        const isPreview   = params.has('preview');
+        const isSignOut   = params.has('signout');
+
+        // ---- TAB SWITCHING ----
+        window.switchTab = function(tab) {
+            ['parent','teacher'].forEach(t => {
+                document.getElementById(`form-${t}`).classList.add('hidden');
+                const tabEl = document.getElementById(`tab-${t}`);
+                if (tabEl) {
+                    tabEl.className = tabEl.className.replace('tab-active','tab-inactive');
+                }
+            });
+            document.getElementById(`form-${tab}`).classList.remove('hidden');
+            const active = document.getElementById(`tab-${tab}`);
+            if (active) {
+                active.className = active.className.replace('tab-inactive','tab-active');
+            }
+        }
+
+        // ---- SETUP — runs immediately, signs out before anything else ----
+        async function setupPage() {
+
+            // ?signout=1 — came from Portals button on main site
+            // Always sign out so any logged-in user sees the login form fresh
+            if (isSignOut) {
+                await supabase.auth.signOut();
+                // Stay on parent tab, do nothing else
+                return;
+            }
+
+            // ?preview=1 — admin sharing teacher login link
+            if (isPreview) {
+                await supabase.auth.signOut();
+                switchTab('teacher');
+                return;
+            }
+
+            // ?admin=1 — old admin link; admin now has its own hidden route.
+            if (isAdminMode) {
+                window.location.replace('admin/');
+                return;
+            }
+
+            // Normal direct visit: clear any saved session so a previous teacher/admin
+            // login cannot hijack the Parent / Student tab.
+            await supabase.auth.signOut();
+            switchTab('parent');
+        }
+
+        setupPage();
+
+        function replaceIcons() {
+            if (window.feather?.replace) window.feather.replace();
+        }
+
+        // ---- PASSWORD TOGGLE ----
+        window.togglePassword = function(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            btn.innerHTML = isHidden
+                ? '<i data-feather="eye-off" class="h-4 w-4"></i>'
+                : '<i data-feather="eye" class="h-4 w-4"></i>';
+            replaceIcons();
+        }
+
+        function setLoading(role, loading) {
+            document.getElementById(`${role}-btn-text`).textContent = loading ? 'Signing in...' : 'Sign In';
+            document.getElementById(`${role}-spinner`).classList.toggle('hidden', !loading);
+        }
+
+        function showError(role, message) {
+            const el = document.getElementById(`${role}-error`);
+            el.textContent = message;
+            el.classList.remove('hidden');
+        }
+
+        function hideError(role) {
+            document.getElementById(`${role}-error`).classList.add('hidden');
+        }
+
+        // ---- PARENT LOGIN ----
+        window.handleParentLogin = async function() {
+            const name  = document.getElementById('parent-name').value.trim();
+            const admno = document.getElementById('parent-admno').value.trim();
+            if (!name || !admno) { showError('parent', 'Please enter both student name and admission number.'); return; }
+            hideError('parent');
+            setLoading('parent', true);
+            try {
+                await supabase.auth.signOut();
+                await loginAsParent(name, admno);
+                const { data: { user } } = await supabase.auth.getUser();
+                const profile = await getProfile();
+                const studentPortalRoles = ['parent', 'student'];
+                const role = profile?.role || user?.user_metadata?.role || user?.app_metadata?.role;
+                const isParentStudentLogin = user?.email?.endsWith('@kisasi.internal');
+                if (role && !studentPortalRoles.includes(role) && !isParentStudentLogin) {
+                    await supabase.auth.signOut();
+                    showError('parent', 'This account is not a parent/student account.');
+                    return;
+                }
+                redirectToDashboard(role || 'student');
+            } catch (e) {
+                showError('parent', 'Invalid student name or admission number. Please check and try again.');
+            } finally {
+                setLoading('parent', false);
+            }
+        }
+
+        // ---- TEACHER LOGIN ----
+        window.handleTeacherLogin = async function() {
+            const email    = document.getElementById('teacher-email').value.trim();
+            const password = document.getElementById('teacher-password').value;
+            if (!email || !password) { showError('teacher', 'Please enter your email and password.'); return; }
+            hideError('teacher');
+            setLoading('teacher', true);
+            try {
+                await supabase.auth.signOut();
+                await loginWithEmail(email, password);
+                const profile = await getProfile();
+                if (!profile || profile.role !== 'teacher') {
+                    await supabase.auth.signOut();
+                    showError('teacher', 'This account is not a teacher account.');
+                    return;
+                }
+                redirectToDashboard('teacher');
+            } catch (e) {
+                showError('teacher', 'Invalid email or password. Contact admin if you need help.');
+            } finally {
+                setLoading('teacher', false);
+            }
+        }
+
+    </script>
 
     <script>
-        feather.replace();
-        
-        // Tab switching functionality
-        document.getElementById('student-tab').addEventListener('click', function() {
-            document.getElementById('student-form').classList.remove('hidden');
-            document.getElementById('teacher-form').classList.add('hidden');
-            document.getElementById('admin-form').classList.add('hidden');
-            
-            this.classList.add('border-indigo-500', 'text-indigo-600');
-            this.classList.remove('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300');
-            
-            document.getElementById('teacher-tab').classList.add('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300');
-            document.getElementById('teacher-tab').classList.remove('border-indigo-500', 'text-indigo-600');
-            
-            document.getElementById('admin-tab').classList.add('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300');
-            document.getElementById('admin-tab').classList.remove('border-indigo-500', 'text-indigo-600');
-        });
-        
-        document.getElementById('teacher-tab').addEventListener('click', function() {
-            document.getElementById('student-form').classList.add('hidden');
-            document.getElementById('teacher-form').classList.remove('hidden');
-            document.getElementById('admin-form').classList.add('hidden');
-            
-            this.classList.add('border-indigo-500', 'text-indigo-600');
-            this.classList.remove('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300');
-            
-            document.getElementById('student-tab').classList.add('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300');
-            document.getElementById('student-tab').classList.remove('border-indigo-500', 'text-indigo-600');
-            
-            document.getElementById('admin-tab').classList.add('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300');
-            document.getElementById('admin-tab').classList.remove('border-indigo-500', 'text-indigo-600');
-        });
-        
-        document.getElementById('admin-tab').addEventListener('click', function() {
-            document.getElementById('student-form').classList.add('hidden');
-            document.getElementById('teacher-form').classList.add('hidden');
-            document.getElementById('admin-form').classList.remove('hidden');
-            
-            this.classList.add('border-indigo-500', 'text-indigo-600');
-            this.classList.remove('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300');
-            
-            document.getElementById('student-tab').classList.add('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300');
-            document.getElementById('student-tab').classList.remove('border-indigo-500', 'text-indigo-600');
-            
-            document.getElementById('teacher-tab').classList.add('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300');
-            document.getElementById('teacher-tab').classList.remove('border-indigo-500', 'text-indigo-600');
-        });
+        if (window.feather?.replace) window.feather.replace();
     </script>
 </body>
 </html>

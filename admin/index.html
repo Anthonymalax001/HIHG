@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Kisasi Secondary School</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        .admin-bg {
+            background: linear-gradient(135deg, #111827 0%, #7f1d1d 100%);
+        }
+        .input-field:focus {
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
+            border-color: #dc2626;
+            outline: none;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased">
+    <main class="admin-bg min-h-screen flex items-center justify-center px-4">
+        <div class="w-full max-w-md">
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-white/15 rounded-full mb-4 backdrop-blur-sm">
+                    <i data-feather="shield" class="w-8 h-8 text-white"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-white">Admin Portal</h1>
+                <p class="text-white/70 text-sm mt-1">Kisasi Secondary School</p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-2xl overflow-hidden">
+                <div class="px-8 py-8">
+                    <div class="text-center mb-6">
+                        <div class="inline-flex items-center justify-center w-12 h-12 bg-red-50 rounded-full mb-3">
+                            <i data-feather="lock" class="w-6 h-6 text-red-600"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-gray-900">Administrator Sign In</h2>
+                        <p class="mt-1 text-sm text-gray-500">Restricted access</p>
+                    </div>
+
+                    <form id="admin-login-form" class="space-y-4">
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i data-feather="mail" class="h-4 w-4 text-gray-400"></i>
+                            </div>
+                            <input id="admin-email" type="email" autocomplete="username" placeholder="Admin email"
+                                class="input-field pl-10 w-full px-3 py-3 border border-gray-200 rounded-xl text-sm bg-gray-50 focus:bg-white transition">
+                        </div>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i data-feather="lock" class="h-4 w-4 text-gray-400"></i>
+                            </div>
+                            <input id="admin-password" type="password" autocomplete="current-password" placeholder="Password"
+                                class="input-field pl-10 w-full px-3 py-3 border border-gray-200 rounded-xl text-sm bg-gray-50 focus:bg-white transition">
+                            <button type="button" onclick="togglePassword()"
+                                class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600">
+                                <i id="password-icon" data-feather="eye" class="h-4 w-4"></i>
+                            </button>
+                        </div>
+                        <div id="admin-error" class="hidden bg-red-50 border border-red-200 text-red-600 text-sm px-4 py-2 rounded-lg"></div>
+                        <button id="admin-submit" type="submit"
+                            class="w-full py-3 bg-red-600 text-white rounded-xl text-sm font-semibold hover:bg-red-700 active:scale-95 transition flex items-center justify-center gap-2">
+                            <span id="admin-btn-text">Sign In</span>
+                            <span id="admin-spinner" class="hidden">
+                                <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                                </svg>
+                            </span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="text-center mt-6">
+                <a href="../index.html" class="text-white/70 hover:text-white text-sm inline-flex items-center justify-center gap-2 transition">
+                    <i data-feather="arrow-left" class="w-4 h-4"></i> Back to website
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { supabase, loginWithEmail, getProfile, redirectToDashboard } from '../js/supabase.js';
+
+        const params = new URLSearchParams(window.location.search);
+
+        async function setupPage() {
+            if (params.has('signout')) {
+                await supabase.auth.signOut();
+                return;
+            }
+
+            const profile = await getProfile();
+            if (profile?.role === 'admin') {
+                redirectToDashboard('admin');
+                return;
+            }
+            if (profile) {
+                await supabase.auth.signOut();
+            }
+        }
+
+        setupPage();
+
+        document.getElementById('admin-login-form').addEventListener('submit', async function(event) {
+            event.preventDefault();
+            const email = document.getElementById('admin-email').value.trim();
+            const password = document.getElementById('admin-password').value;
+
+            if (!email || !password) {
+                showError('Please enter your admin email and password.');
+                return;
+            }
+
+            hideError();
+            setLoading(true);
+
+            try {
+                await supabase.auth.signOut();
+                await loginWithEmail(email, password);
+                const profile = await getProfile();
+
+                if (!profile || profile.role !== 'admin') {
+                    await supabase.auth.signOut();
+                    showError('Unauthorized. Admin access only.');
+                    return;
+                }
+
+                redirectToDashboard('admin');
+            } catch (error) {
+                showError('Invalid admin email or password.');
+            } finally {
+                setLoading(false);
+            }
+        });
+
+        window.togglePassword = function() {
+            const input = document.getElementById('admin-password');
+            const icon = document.getElementById('password-icon');
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            icon.setAttribute('data-feather', isHidden ? 'eye-off' : 'eye');
+            feather.replace();
+        }
+
+        function setLoading(loading) {
+            document.getElementById('admin-btn-text').textContent = loading ? 'Signing in...' : 'Sign In';
+            document.getElementById('admin-spinner').classList.toggle('hidden', !loading);
+            document.getElementById('admin-submit').disabled = loading;
+        }
+
+        function showError(message) {
+            const el = document.getElementById('admin-error');
+            el.textContent = message;
+            el.classList.remove('hidden');
+        }
+
+        function hideError() {
+            document.getElementById('admin-error').classList.add('hidden');
+        }
+    </script>
+    <script>
+        feather.replace();
+    </script>
+</body>
+</html>

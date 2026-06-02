@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parent / Student Portal - Kisasi Secondary School</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        .fixed.inset-0 > .bg-white {
+            max-height: calc(100vh - 2rem);
+            overflow-y: auto;
+        }
+
+        @media (max-width: 640px) {
+            section > div.bg-white,
+            section > div.grid > div.bg-white {
+                padding: 1rem;
+            }
+
+            section .flex.items-center.justify-between {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: .75rem;
+            }
+
+            section .flex.items-center.justify-between > div.flex {
+                width: 100%;
+            }
+
+            section .flex.items-center.justify-between button,
+            section .flex.items-center.justify-between select {
+                width: 100%;
+                justify-content: center;
+            }
+
+            table {
+                min-width: 680px;
+            }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased bg-gray-100">
+
+<div class="flex min-h-screen">
+    <aside id="sidebar" class="w-64 bg-indigo-900 text-white flex flex-col fixed inset-y-0 left-0 z-30 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-xl lg:shadow-none">
+        <div class="px-6 py-5 border-b border-indigo-800 flex items-start justify-between gap-3">
+            <div>
+                <h1 class="text-lg font-bold">Kisasi Secondary</h1>
+                <p class="text-xs text-indigo-300 mt-1">Parent / Student Portal</p>
+            </div>
+            <button onclick="closeSidebar()" class="lg:hidden text-indigo-200 hover:text-white">
+                <i data-feather="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <nav class="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
+            <a href="#" onclick="showSection('overview', this)" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium bg-indigo-800 text-white">
+                <i data-feather="grid" class="w-4 h-4"></i> Overview
+            </a>
+            <a href="#" onclick="showSection('student', this)" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-indigo-200 hover:bg-indigo-800 hover:text-white transition">
+                <i data-feather="user" class="w-4 h-4"></i> My Student
+            </a>
+            <a href="#" onclick="showSection('results', this)" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-indigo-200 hover:bg-indigo-800 hover:text-white transition">
+                <i data-feather="award" class="w-4 h-4"></i> Results
+            </a>
+            <a href="#" onclick="showSection('reports', this)" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-indigo-200 hover:bg-indigo-800 hover:text-white transition">
+                <i data-feather="file-text" class="w-4 h-4"></i> Report Forms
+            </a>
+            <a href="#" onclick="showSection('fees', this)" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-indigo-200 hover:bg-indigo-800 hover:text-white transition">
+                <i data-feather="dollar-sign" class="w-4 h-4"></i> Fees
+            </a>
+            <a href="#" onclick="showSection('timetables', this)" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-indigo-200 hover:bg-indigo-800 hover:text-white transition">
+                <i data-feather="calendar" class="w-4 h-4"></i> Timetables
+            </a>
+            <a href="#" onclick="showSection('news', this)" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-indigo-200 hover:bg-indigo-800 hover:text-white transition">
+                <i data-feather="bell" class="w-4 h-4"></i> News
+            </a>
+        </nav>
+
+        <div class="px-4 py-4 border-t border-indigo-800">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-8 h-8 bg-indigo-600 rounded-full flex items-center justify-center">
+                    <i data-feather="user" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <p id="portal-user-name" class="text-sm font-medium">Parent / Student</p>
+                    <p id="portal-user-role" class="text-xs text-indigo-300">Portal</p>
+                </div>
+            </div>
+            <button onclick="handleSignOut()" class="w-full flex items-center gap-2 px-3 py-2 text-sm text-indigo-200 hover:text-white hover:bg-indigo-800 rounded-lg transition">
+                <i data-feather="log-out" class="w-4 h-4"></i> Sign Out
+            </button>
+        </div>
+    </aside>
+    <div id="sidebar-overlay" onclick="closeSidebar()" class="hidden fixed inset-0 bg-black/40 z-20 lg:hidden"></div>
+
+    <main class="ml-0 lg:ml-64 flex-1 min-h-screen w-full min-w-0">
+        <header class="bg-white shadow-sm px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between sticky top-0 z-20 gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <button onclick="toggleSidebar()" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50">
+                    <i data-feather="menu" class="w-5 h-5"></i>
+                </button>
+                <h2 id="page-title" class="text-lg sm:text-xl font-bold text-gray-800 truncate">Overview</h2>
+            </div>
+            <span id="current-date" class="hidden sm:inline text-sm text-gray-500 whitespace-nowrap"></span>
+        </header>
+
+        <div class="p-4 sm:p-6 lg:p-8">
+            <section id="section-overview">
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white rounded-lg shadow-sm p-6">
+                        <div class="bg-indigo-100 p-3 rounded-lg w-fit mb-4">
+                            <i data-feather="user" class="text-indigo-600 w-6 h-6"></i>
+                        </div>
+                        <p id="stat-student" class="text-2xl font-bold text-gray-800">--</p>
+                        <p class="text-sm text-gray-500 mt-1">Student</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-sm p-6">
+                        <div class="bg-green-100 p-3 rounded-lg w-fit mb-4">
+                            <i data-feather="book-open" class="text-green-600 w-6 h-6"></i>
+                        </div>
+                        <p id="stat-class" class="text-2xl font-bold text-gray-800">--</p>
+                        <p class="text-sm text-gray-500 mt-1">Class</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-sm p-6">
+                        <div class="bg-yellow-100 p-3 rounded-lg w-fit mb-4">
+                            <i data-feather="award" class="text-yellow-600 w-6 h-6"></i>
+                        </div>
+                        <p id="stat-results" class="text-2xl font-bold text-gray-800">--</p>
+                        <p class="text-sm text-gray-500 mt-1">Results</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-sm p-6">
+                        <div class="bg-purple-100 p-3 rounded-lg w-fit mb-4">
+                            <i data-feather="credit-card" class="text-purple-600 w-6 h-6"></i>
+                        </div>
+                        <p id="stat-balance" class="text-2xl font-bold text-gray-800">--</p>
+                        <p class="text-sm text-gray-500 mt-1">Fee Balance</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                    <div class="bg-white rounded-lg shadow-sm p-6 xl:col-span-2">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Student Summary</h3>
+                        <div id="student-summary">
+                            <p class="text-gray-400 text-sm">Loading...</p>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-sm p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Latest Announcements</h3>
+                        <div id="overview-news" class="space-y-3">
+                            <p class="text-gray-400 text-sm">Loading...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="section-student" class="hidden">
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-6">My Student</h3>
+                    <div id="student-detail">
+                        <p class="text-gray-400 text-sm">Loading...</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="section-results" class="hidden">
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800">Exam Results</h3>
+                        <select id="results-term" class="border border-gray-300 rounded-lg px-3 py-2 text-sm" onchange="loadResults()">
+                            <option value="">All Terms</option>
+                            <option value="Term 1">Term 1</option>
+                            <option value="Term 2">Term 2</option>
+                            <option value="Term 3">Term 3</option>
+                        </select>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead>
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Term</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Subject</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Exam</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Marks</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Grade</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Remarks</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="results-table" class="divide-y divide-gray-100">
+                                <tr><td colspan="8" class="px-4 py-4 text-center text-gray-400 text-sm">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="section-reports" class="hidden">
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-6">Report Forms</h3>
+                    <div id="report-forms-list" class="space-y-3">
+                        <p class="text-gray-400 text-sm">Loading...</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="section-fees" class="hidden">
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                    <div class="bg-white rounded-lg shadow-sm p-6 xl:col-span-2">
+                        <div class="flex items-center justify-between gap-4 mb-6">
+                            <h3 class="text-lg font-semibold text-gray-800">Fees</h3>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="openPaymentModal('mpesa')" class="inline-flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition">
+                                    <i data-feather="smartphone" class="w-4 h-4"></i> M-Pesa
+                                </button>
+                                <button onclick="openPaymentModal('bank')" class="inline-flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition">
+                                    <i data-feather="credit-card" class="w-4 h-4"></i> Bank
+                                </button>
+                            </div>
+                        </div>
+                        <div id="fee-summary" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6"></div>
+                        <div id="fee-structure-list" class="space-y-3">
+                            <p class="text-gray-400 text-sm">Loading...</p>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-sm p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-6">Recent Payments</h3>
+                        <div id="payments-list" class="space-y-3">
+                            <p class="text-gray-400 text-sm">Loading...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="section-timetables" class="hidden">
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-6">Timetables</h3>
+                    <div id="timetables-list" class="space-y-3">
+                        <p class="text-gray-400 text-sm">Loading...</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="section-news" class="hidden">
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-6">News & Announcements</h3>
+                    <div id="news-list" class="space-y-4">
+                        <p class="text-gray-400 text-sm">Loading...</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<div id="modal-payment" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 id="payment-title" class="text-lg font-semibold text-gray-800">Pay Fees</h3>
+            <button onclick="hidePaymentModal()"><i data-feather="x" class="w-5 h-5 text-gray-400"></i></button>
+        </div>
+        <div class="space-y-3">
+            <select id="payment-term" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <option value="Term 1">Term 1</option>
+                <option value="Term 2">Term 2</option>
+                <option value="Term 3">Term 3</option>
+            </select>
+            <input id="payment-amount" type="number" min="1" placeholder="Amount (KES)" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            <div id="mpesa-fields">
+                <input id="payment-phone" type="tel" placeholder="M-Pesa phone number" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            </div>
+            <div id="bank-fields" class="hidden border border-gray-200 rounded-lg p-4 bg-gray-50">
+                <p class="text-sm font-semibold text-gray-800">Bank Transfer Details</p>
+                <p class="text-sm text-gray-600 mt-2">Account Name: Kisasi Secondary School</p>
+                <p class="text-sm text-gray-600">Account Number: To be provided</p>
+                <p class="text-sm text-gray-600">Reference: Student admission number</p>
+                <input id="payment-reference" type="text" placeholder="Bank reference / transaction code" class="mt-3 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            </div>
+            <input id="payment-method" type="hidden" value="mpesa">
+            <p id="payment-note" class="text-xs text-gray-500">M-Pesa STK push integration will connect here.</p>
+        </div>
+        <div class="flex gap-3 mt-6">
+            <button onclick="hidePaymentModal()" class="flex-1 border border-gray-300 text-gray-700 py-2 rounded-lg text-sm hover:bg-gray-50">Cancel</button>
+            <button onclick="submitPaymentRequest()" class="flex-1 bg-indigo-600 text-white py-2 rounded-lg text-sm hover:bg-indigo-700">Continue</button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+import { supabase, getProfile, signOut, formatDate, formatKES, showToast } from '../../js/supabase.js?v=parent-link-6';
+
+let profile = null;
+let student = null;
+let academicYearId = null;
+let feeBalance = 0;
+
+const emptyStudent = `
+    <div class="border border-yellow-200 bg-yellow-50 rounded-lg p-5">
+        <p class="text-sm font-semibold text-yellow-800">No linked student found.</p>
+        <p class="text-sm text-yellow-700 mt-1">Please ask the school admin to link this portal account to the student's record.</p>
+    </div>
+`;
+
+async function init() {
+    profile = await requireParentPortalUser();
+    if (!profile) return;
+
+    document.getElementById('portal-user-name').textContent = profile.full_name || 'Parent / Student';
+    document.getElementById('portal-user-role').textContent = profile.role === 'student' ? 'Student' : 'Parent / Guardian';
+    document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-KE', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    });
+
+    const { data: year, error: yearError } = await supabase.from('academic_years').select('id').eq('is_current', true).limit(1);
+    if (yearError) console.warn('Academic year lookup failed', yearError);
+    academicYearId = year?.[0]?.id || null;
+
+    student = await findLinkedStudent();
+    renderStudent();
+
+    await Promise.allSettled([
+        safeLoad(loadOverview, 'Overview'),
+        safeLoad(loadResults, 'Results'),
+        safeLoad(loadReportForms, 'Report forms'),
+        safeLoad(loadFees, 'Fees'),
+        safeLoad(loadTimetables, 'Timetables'),
+        safeLoad(loadNews, 'News')
+    ]);
+    replaceIcons();
+}
+
+async function requireParentPortalUser() {
+    const { data: { user } } = await supabase.auth.getUser();
+    const loginUrl = new URL('../../login.html?signout=1', window.location.href).href;
+    if (!user) {
+        window.location.href = loginUrl;
+        return null;
+    }
+
+    let profileData = null;
+    try {
+        profileData = await getProfile();
+    } catch (error) {
+        console.warn('Profile lookup failed', error);
+    }
+
+    const meta = user.user_metadata || {};
+    const appMeta = user.app_metadata || {};
+    const savedLogin = getSavedStudentLogin(user);
+    const emailStudentName = user.email?.endsWith('@kisasi.internal')
+        ? user.email.split('@')[0].replace(/[_\-.]+/g, ' ')
+        : '';
+    const role = profileData?.role || meta.role || appMeta.role || (user.email?.endsWith('@kisasi.internal') ? 'parent' : '');
+
+    if (!['parent', 'student'].includes(role)) {
+        await supabase.auth.signOut();
+        window.location.href = loginUrl;
+        return null;
+    }
+
+    return {
+        ...(profileData || {}),
+        id: profileData?.id || user.id,
+        role,
+        email: profileData?.email || user.email,
+        full_name: profileData?.full_name
+            || meta.parentName
+            || meta.parent_name
+            || meta.full_name
+            || savedLogin?.studentName
+            || emailStudentName
+            || 'Parent / Student'
+    };
+}
+
+async function safeLoad(loader, label) {
+    try {
+        await loader();
+    } catch (error) {
+        console.error(`${label} failed`, error);
+        showLoadError(label);
+    }
+}
+
+function showLoadError(label) {
+    const message = `${escapeHtml(label)} could not load right now.`;
+    if (label === 'Overview') {
+        document.getElementById('overview-news').innerHTML = `<p class="text-gray-400 text-sm">${message}</p>`;
+        return;
+    }
+    if (label === 'Results') {
+        document.getElementById('results-table').innerHTML = `<tr><td colspan="8" class="px-4 py-4 text-center text-gray-400 text-sm">${message}</td></tr>`;
+        return;
+    }
+    if (label === 'Report forms') {
+        document.getElementById('report-forms-list').innerHTML = `<p class="text-gray-400 text-sm">${message}</p>`;
+        return;
+    }
+    if (label === 'Fees') {
+        document.getElementById('fee-summary').innerHTML = '';
+        document.getElementById('fee-structure-list').innerHTML = `<p class="text-gray-400 text-sm">${message}</p>`;
+        document.getElementById('payments-list').innerHTML = `<p class="text-gray-400 text-sm">${message}</p>`;
+        return;
+    }
+    if (label === 'Timetables') {
+        document.getElementById('timetables-list').innerHTML = `<p class="text-gray-400 text-sm">${message}</p>`;
+        return;
+    }
+    if (label === 'News') {
+        document.getElementById('news-list').innerHTML = `<p class="text-gray-400 text-sm">${message}</p>`;
+    }
+}
+
+function replaceIcons() {
+    if (window.feather?.replace) window.feather.replace();
+}
+
+function setSidebarOpen(open) {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+    if (!sidebar || !overlay) return;
+    sidebar.classList.toggle('-translate-x-full', !open);
+    overlay.classList.toggle('hidden', !open);
+    document.body.classList.toggle('overflow-hidden', open);
+    replaceIcons();
+}
+
+window.toggleSidebar = function() {
+    const sidebar = document.getElementById('sidebar');
+    setSidebarOpen(sidebar?.classList.contains('-translate-x-full'));
+}
+
+window.closeSidebar = function() {
+    setSidebarOpen(false);
+}
+
+window.showSection = function(name, el) {
+    document.querySelectorAll('[id^="section-"]').forEach(section => section.classList.add('hidden'));
+    document.getElementById(`section-${name}`).classList.remove('hidden');
+
+    const titles = {
+        overview: 'Overview',
+        student: 'My Student',
+        results: 'Results',
+        reports: 'Report Forms',
+        fees: 'Fees',
+        timetables: 'Timetables',
+        news: 'News'
+    };
+    document.getElementById('page-title').textContent = titles[name] || 'Overview';
+
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('bg-indigo-800', 'text-white');
+        item.classList.add('text-indigo-200');
+    });
+    el.classList.add('bg-indigo-800', 'text-white');
+    el.classList.remove('text-indigo-200');
+
+    const loaders = { results: loadResults, reports: loadReportForms, fees: loadFees, timetables: loadTimetables, news: loadNews };
+    if (loaders[name]) safeLoad(loaders[name], titles[name] || name);
+    closeSidebar();
+    replaceIcons();
+}
+
+window.handleSignOut = () => signOut();
+
+async function findLinkedStudent() {
+    const { data: { user } } = await supabase.auth.getUser();
+    const meta = user?.user_metadata || {};
+    const appMeta = user?.app_metadata || {};
+    const profileMeta = profile?.metadata || profile?.user_metadata || profile?.raw_user_meta_data || {};
+    const savedLogin = getSavedStudentLogin(user);
+    const emailLocal = user?.email?.split('@')[0] || '';
+    const emailStudentName = user?.email?.endsWith('@kisasi.internal')
+        ? emailLocal.replace(/[_\-.]+/g, ' ')
+        : '';
+
+    const idCandidates = uniqueValues([
+        profile.student_id,
+        profile.studentId,
+        profile.linked_student_id,
+        profile.linkedStudentId,
+        profile.child_student_id,
+        profile.childStudentId,
+        profile.student?.id,
+        profileMeta.student_id,
+        profileMeta.studentId,
+        profileMeta.linked_student_id,
+        profileMeta.linkedStudentId,
+        profileMeta.student?.id,
+        meta.student_id,
+        meta.studentId,
+        meta.linked_student_id,
+        meta.linkedStudentId,
+        meta.child_student_id,
+        meta.childStudentId,
+        meta.student?.id,
+        appMeta.student_id,
+        appMeta.studentId,
+        appMeta.linked_student_id,
+        appMeta.linkedStudentId,
+        appMeta.student?.id
+    ]);
+
+    for (const id of idCandidates) {
+        const found = await findStudentBy('id', id);
+        if (found) return found;
+    }
+
+    const admissionCandidates = uniqueValues([
+        savedLogin?.admissionNo,
+        profile.admission_no,
+        profile.admissionNo,
+        profile.adm_no,
+        profile.admNo,
+        profile.admission,
+        profile.student_admission_no,
+        profile.studentAdmissionNo,
+        profile.student?.admission_no,
+        profile.student?.admissionNo,
+        profileMeta.admission_no,
+        profileMeta.admissionNo,
+        profileMeta.adm_no,
+        profileMeta.admNo,
+        profileMeta.student_admission_no,
+        profileMeta.studentAdmissionNo,
+        profileMeta.student?.admission_no,
+        profileMeta.student?.admissionNo,
+        meta.admission_no,
+        meta.admissionNo,
+        meta.adm_no,
+        meta.admNo,
+        meta.admission,
+        meta.student_admission_no,
+        meta.studentAdmissionNo,
+        meta.student?.admission_no,
+        meta.student?.admissionNo,
+        appMeta.admission_no,
+        appMeta.admissionNo,
+        appMeta.student_admission_no,
+        appMeta.studentAdmissionNo,
+        appMeta.student?.admission_no,
+        appMeta.student?.admissionNo
+    ]);
+
+    for (const admissionNo of admissionCandidates) {
+        const found = await findStudentBy('admission_no', admissionNo);
+        if (found) return found;
+    }
+
+    const nameCandidates = uniqueValues([
+        savedLogin?.studentName,
+        profile.role === 'student' ? profile.full_name : null,
+        profile.student_name,
+        profile.studentName,
+        profile.student_full_name,
+        profile.studentFullName,
+        profile.student?.full_name,
+        profile.student?.name,
+        profileMeta.student_name,
+        profileMeta.studentName,
+        profileMeta.student_full_name,
+        profileMeta.studentFullName,
+        profileMeta.student?.full_name,
+        profileMeta.student?.name,
+        meta.student_name,
+        meta.studentName,
+        meta.student_full_name,
+        meta.studentFullName,
+        meta.student?.full_name,
+        meta.student?.name,
+        appMeta.student_name,
+        appMeta.studentName,
+        appMeta.student_full_name,
+        appMeta.studentFullName,
+        appMeta.student?.full_name,
+        appMeta.student?.name,
+        emailStudentName
+    ]);
+
+    for (const name of nameCandidates) {
+        const found = await findStudentByName(name);
+        if (found) return found;
+    }
+
+    const matchedStudent = await findStudentFromCandidateList(nameCandidates, admissionCandidates);
+    if (matchedStudent) return matchedStudent;
+
+    return buildStudentFromLogin(savedLogin, profile, meta, appMeta, emailStudentName);
+}
+
+async function findStudentBy(column, value) {
+    const { data, error } = await supabase
+        .from('students')
+        .select('*, classes(name)')
+        .eq(column, value)
+        .limit(1);
+    if (error) {
+        console.warn(`Student lookup by ${column} failed`, error);
+        return null;
+    }
+    return data?.[0] || null;
+}
+
+async function findStudentByName(name) {
+    const cleanName = String(name || '').trim();
+    if (normaliseLookupValue(cleanName).length < 2) return null;
+
+    const pattern = `%${cleanName.replace(/[^a-zA-Z0-9]+/g, '%')}%`;
+    const { data, error } = await supabase
+        .from('students')
+        .select('*, classes(name)')
+        .ilike('full_name', pattern)
+        .limit(10);
+
+    if (error) {
+        console.warn('Student lookup by name failed', error);
+        return null;
+    }
+
+    const normalisedName = normaliseName(cleanName);
+    return (data || []).find(item => normaliseName(item.full_name) === normalisedName)
+        || data?.[0]
+        || null;
+}
+
+async function findStudentFromCandidateList(nameCandidates, admissionCandidates) {
+    const names = new Set(nameCandidates.map(normaliseName).filter(Boolean));
+    const admissions = new Set(admissionCandidates.map(normaliseLookupValue).filter(Boolean));
+    if (!names.size && !admissions.size) return null;
+
+    const { data, error } = await supabase
+        .from('students')
+        .select('*, classes(name)')
+        .limit(1000);
+
+    if (error) {
+        console.warn('Student fallback lookup failed', error);
+        return null;
+    }
+
+    return (data || []).find(item => admissions.has(normaliseLookupValue(item.admission_no)))
+        || (data || []).find(item => names.has(normaliseName(item.full_name)))
+        || null;
+}
+
+function getSavedStudentLogin(user) {
+    try {
+        const saved = JSON.parse(window.localStorage.getItem('parentStudentLogin') || 'null');
+        if (!saved) return null;
+        if (saved.email && user?.email && saved.email.toLowerCase() !== user.email.toLowerCase()) return null;
+        return saved;
+    } catch (_) {
+        return null;
+    }
+}
+
+function uniqueValues(values) {
+    return [...new Set(values
+        .map(value => value == null ? '' : String(value).trim())
+        .filter(Boolean))];
+}
+
+function normaliseLookupValue(value) {
+    return String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+function normaliseName(value) {
+    return String(value || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim()
+        .replace(/\s+/g, ' ');
+}
+
+function buildStudentFromLogin(savedLogin, profileData, meta, appMeta, emailStudentName) {
+    const admissionNo = firstValue([
+        savedLogin?.admissionNo,
+        profileData?.admission_no,
+        profileData?.admissionNo,
+        profileData?.student_admission_no,
+        meta?.admission_no,
+        meta?.admissionNo,
+        meta?.student_admission_no,
+        appMeta?.admission_no,
+        appMeta?.admissionNo
+    ]);
+
+    const studentName = firstValue([
+        savedLogin?.studentName,
+        profileData?.role === 'student' ? profileData?.full_name : '',
+        profileData?.student_name,
+        profileData?.studentName,
+        profileData?.student_full_name,
+        meta?.student_name,
+        meta?.studentName,
+        meta?.student_full_name,
+        appMeta?.student_name,
+        appMeta?.studentName,
+        emailStudentName
+    ]);
+
+    if (!admissionNo && !studentName) return null;
+
+    return {
+        id: null,
+        admission_no: admissionNo || '',
+        full_name: studentName || 'Student',
+        class_id: null,
+        classes: null,
+        student_type: profileData?.student_type || '',
+        gender: profileData?.gender || '',
+        is_active: true,
+        _fromLogin: true
+    };
+}
+
+function firstValue(values) {
+    return values.map(value => value == null ? '' : String(value).trim()).find(Boolean) || '';
+}
+
+function appendText(parent, tag, text, className = '') {
+    const element = parent.ownerDocument.createElement(tag);
+    if (className) element.className = className;
+    element.textContent = text == null ? '' : String(text);
+    parent.appendChild(element);
+    return element;
+}
+
+function renderStudent() {
+    if (!student) {
+        document.getElementById('student-summary').innerHTML = emptyStudent;
+        document.getElementById('student-detail').innerHTML = emptyStudent;
+        return;
+    }
+
+    const status = student._fromLogin ? 'Login verified' : (student.is_active === false ? 'Inactive' : 'Active');
+    const details = [
+        ['Admission Number', student.admission_no],
+        ['Full Name', student.full_name],
+        ['Class', student.classes?.name],
+        ['Student Type', capitalize(student.student_type)],
+        ['Gender', capitalize(student.gender)],
+        ['Status', status]
+    ];
+
+    const detailHtml = `
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            ${details.map(([label, value]) => `
+                <div class="border border-gray-200 rounded-lg p-4">
+                    <p class="text-xs uppercase text-gray-400 font-medium">${escapeHtml(label)}</p>
+                    <p class="text-sm font-semibold text-gray-800 mt-1">${escapeHtml(value || '--')}</p>
+                </div>
+            `).join('')}
+        </div>
+    `;
+
+    document.getElementById('student-summary').innerHTML = detailHtml;
+    document.getElementById('student-detail').innerHTML = detailHtml;
+}
+
+async function loadOverview() {
+    await loadNewsPreview();
+
+    if (!student) {
+        setText('stat-student', '--');
+        setText('stat-class', '--');
+        setText('stat-results', '--');
+        setText('stat-balance', '--');
+        return;
+    }
+
+    const fallbackResults = await getPublishedResults();
+    if (!student.id) {
+        setText('stat-student', student.full_name || '--');
+        setText('stat-class', student.classes?.name || '--');
+        setText('stat-results', fallbackResults.length || 0);
+        setText('stat-balance', '--');
+        return;
+    }
+
+    const [{ data: fees }, payments] = await Promise.all([
+        getFeeStructureQuery(),
+        getPaymentsForStudent()
+    ]);
+
+    const feeTotal = (fees || []).reduce((sum, fee) => sum + Number(fee.amount || 0), 0);
+    const paidTotal = (payments || []).reduce((sum, payment) => sum + Number(payment.amount_paid || 0), 0);
+    feeBalance = Math.max(feeTotal - paidTotal, 0);
+    setText('stat-student', student.full_name || '--');
+    setText('stat-class', student.classes?.name || '--');
+    setText('stat-results', fallbackResults.length || 0);
+    setText('stat-balance', formatKES(feeBalance));
+}
+
+window.loadResults = async function() {
+    if (!student) {
+        document.getElementById('results-table').innerHTML = '<tr><td colspan="8" class="px-4 py-4 text-center text-gray-400 text-sm">No linked student found.</td></tr>';
+        return;
+    }
+
+    const term = document.getElementById('results-term').value;
+    const data = await getPublishedResults(term);
+    const statusColors = {
+        published: 'bg-green-100 text-green-700'
+    };
+
+    document.getElementById('results-table').innerHTML = data?.length
+        ? data.map(result => `<tr class="hover:bg-gray-50">
+            <td class="px-4 py-3 text-sm text-gray-700">${escapeHtml(result.term || '--')}</td>
+            <td class="px-4 py-3 text-sm text-gray-700">${escapeHtml(result.subjects?.name || '--')}</td>
+            <td class="px-4 py-3 text-sm text-gray-600">${escapeHtml(formatLabel(result.exam_type))}</td>
+            <td class="px-4 py-3 text-sm font-medium text-gray-800">${escapeHtml(result.marks ?? '--')}</td>
+            <td class="px-4 py-3 text-sm font-bold text-indigo-600">${escapeHtml(result.grade || '--')}</td>
+            <td class="px-4 py-3 text-sm text-gray-600">${escapeHtml(result.remarks || '--')}</td>
+            <td class="px-4 py-3"><span class="px-2 py-1 rounded-full text-xs ${statusColors.published}">published</span></td>
+            <td class="px-4 py-3">
+                <button onclick="downloadReportForm('${escapeAttr(result.term || '')}')" class="inline-flex items-center gap-1 text-indigo-600 text-sm hover:text-indigo-800 font-medium">
+                    <i data-feather="download" class="w-4 h-4"></i> Report
+                </button>
+            </td>
+        </tr>`).join('')
+        : '<tr><td colspan="8" class="px-4 py-4 text-center text-gray-400 text-sm">No published results found.</td></tr>';
+    replaceIcons();
+}
+
+async function getPublishedResults(term = '') {
+    if (!student) return [];
+
+    if (student.id) {
+        let query = supabase
+            .from('exam_results')
+            .select('*, subjects(name), classes(name)')
+            .eq('student_id', student.id)
+            .eq('status', 'published')
+            .order('term', { ascending: true })
+            .order('created_at', { ascending: false });
+
+        if (term) query = query.eq('term', term);
+
+        const { data, error } = await query;
+        if (error) {
+            console.warn('Published results lookup failed', error);
+            return [];
+        }
+        return data || [];
+    }
+
+    let query = supabase
+        .from('exam_results')
+        .select('*, subjects(name), classes(name), students(id,admission_no,full_name,class_id,student_type,classes(name))')
+        .eq('status', 'published')
+        .order('term', { ascending: true })
+        .order('created_at', { ascending: false });
+
+    if (term) query = query.eq('term', term);
+
+    const { data, error } = await query;
+    if (error) {
+        console.warn('Published results fallback lookup failed', error);
+        return [];
+    }
+
+    const matches = (data || []).filter(result => matchesCurrentStudent(result.students) || matchesCurrentStudent(result));
+    enrichStudentFromMatchedRow(matches[0]);
+    return matches;
+}
+
+async function loadReportForms() {
+    if (!student) {
+        document.getElementById('report-forms-list').innerHTML = '<p class="text-gray-400 text-sm">No linked student found.</p>';
+        return;
+    }
+
+    const { data, error } = await supabase
+        .from('downloads')
+        .select('*')
+        .eq('category', 'results')
+        .order('created_at', { ascending: false });
+    if (error) {
+        console.warn('Report forms lookup failed', error);
+        document.getElementById('report-forms-list').innerHTML = '<p class="text-gray-400 text-sm">Report forms are not available right now.</p>';
+        return;
+    }
+
+    const admissionNo = String(student.admission_no || '').toLowerCase();
+    const studentName = String(student.full_name || '').toLowerCase();
+    const forms = (data || []).filter(file => {
+        const text = `${file.title || ''} ${file.description || ''}`.toLowerCase();
+        const isReport = text.includes('report');
+        const matchesStudent = (admissionNo && text.includes(admissionNo)) || (studentName && text.includes(studentName));
+        return isReport && matchesStudent;
+    });
+
+    const publishedResults = await getPublishedResults();
+    const publishedTerms = [...new Set(publishedResults.map(result => result.term).filter(Boolean))];
+
+    const generatedForms = publishedTerms.map(term => `<div class="flex items-center justify-between gap-4 p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
+            <div>
+                <p class="text-sm font-medium text-gray-800">${escapeHtml(term)} Published Report Form</p>
+                <p class="text-xs text-gray-500 mt-1">Generated from published exam results.</p>
+            </div>
+            <button onclick="downloadReportForm('${escapeAttr(term)}')" class="inline-flex items-center gap-2 text-indigo-600 text-sm hover:text-indigo-800 font-medium">
+                <i data-feather="download" class="w-4 h-4"></i> Download
+            </button>
+        </div>`);
+
+    const uploadedForms = forms.map(file => `<div class="flex items-center justify-between gap-4 p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
+            <div>
+                <p class="text-sm font-medium text-gray-800">${escapeHtml(file.title || 'Report Form')}</p>
+                <p class="text-xs text-gray-500 mt-1">${escapeHtml(file.description || '')}</p>
+                <p class="text-xs text-gray-400 mt-1">${formatDate(file.created_at)}</p>
+            </div>
+            <a href="${escapeHtml(file.file_url || '#')}" target="_blank" class="inline-flex items-center gap-2 text-indigo-600 text-sm hover:text-indigo-800 font-medium">
+                <i data-feather="download" class="w-4 h-4"></i> Download
+            </a>
+        </div>`);
+
+    document.getElementById('report-forms-list').innerHTML = generatedForms.length || uploadedForms.length
+        ? [...generatedForms, ...uploadedForms].join('')
+        : '<p class="text-gray-400 text-sm">No published report forms are available yet.</p>';
+    replaceIcons();
+}
+
+window.downloadReportForm = async function(term) {
+    const results = await getPublishedResults(term);
+    if (!results.length) {
+        showToast('No published results available for this report form.', 'error');
+        return;
+    }
+
+    const title = `${student.full_name || 'Student'} ${term || 'Results'} Report Form`;
+    const reportDoc = document.implementation.createHTMLDocument(title);
+    const style = reportDoc.createElement('style');
+    style.textContent = [
+        'body { font-family: Arial, sans-serif; color: #1f2937; margin: 32px; }',
+        'h1 { margin-bottom: 4px; }',
+        '.meta { color: #6b7280; margin-bottom: 24px; }',
+        'table { width: 100%; border-collapse: collapse; }',
+        'th, td { border: 1px solid #d1d5db; padding: 10px; text-align: left; font-size: 14px; }',
+        'th { background: #eef2ff; }'
+    ].join('\n');
+    reportDoc.head.appendChild(style);
+
+    appendText(reportDoc.body, 'h1', 'Kisasi Secondary School');
+    appendText(reportDoc.body, 'p', title, 'meta');
+    appendText(reportDoc.body, 'p', `Student: ${student.full_name || '--'}`);
+    appendText(reportDoc.body, 'p', `Admission No: ${student.admission_no || '--'}`);
+    appendText(reportDoc.body, 'p', `Class: ${student.classes?.name || '--'}`);
+    appendText(reportDoc.body, 'p', `Term: ${term || '--'}`);
+
+    const table = reportDoc.createElement('table');
+    const thead = reportDoc.createElement('thead');
+    const headerRow = reportDoc.createElement('tr');
+    ['Subject', 'Exam', 'Marks', 'Grade', 'Remarks'].forEach(label => appendText(headerRow, 'th', label));
+    thead.appendChild(headerRow);
+    table.appendChild(thead);
+
+    const tbody = reportDoc.createElement('tbody');
+    results.forEach(result => {
+        const row = reportDoc.createElement('tr');
+        [
+            result.subjects?.name || '--',
+            formatLabel(result.exam_type),
+            result.marks ?? '--',
+            result.grade || '--',
+            result.remarks || '--'
+        ].forEach(value => appendText(row, 'td', value));
+        tbody.appendChild(row);
+    });
+    table.appendChild(tbody);
+    reportDoc.body.appendChild(table);
+
+    const html = `<!doctype html>\n${reportDoc.documentElement.outerHTML}`;
+
+    const blob = new Blob([html], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${slugify(title)}.html`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+}
+
+async function loadFees() {
+    if (!student) {
+        document.getElementById('fee-summary').innerHTML = '';
+        document.getElementById('fee-structure-list').innerHTML = '<p class="text-gray-400 text-sm">No linked student found.</p>';
+        document.getElementById('payments-list').innerHTML = '<p class="text-gray-400 text-sm">No linked student found.</p>';
+        return;
+    }
+
+    const [{ data: fees, error: feeError }, payments] = await Promise.all([getFeeStructureQuery(), getPaymentsForStudent()]);
+    if (feeError) console.warn('Fee structure lookup failed', feeError);
+
+    const feeTotal = (fees || []).reduce((sum, fee) => sum + Number(fee.amount || 0), 0);
+    const paidTotal = (payments || []).reduce((sum, payment) => sum + Number(payment.amount_paid || 0), 0);
+    const balance = Math.max(feeTotal - paidTotal, 0);
+    feeBalance = balance;
+
+    document.getElementById('fee-summary').innerHTML = [
+        ['Total Fees', formatKES(feeTotal), 'text-indigo-700'],
+        ['Paid', formatKES(paidTotal), 'text-green-700'],
+        ['Balance', formatKES(balance), 'text-red-700']
+    ].map(([label, value, color]) => `
+        <div class="border border-gray-200 rounded-lg p-4">
+            <p class="text-xs uppercase text-gray-400 font-medium">${label}</p>
+            <p class="text-lg font-bold ${color} mt-1">${value}</p>
+        </div>
+    `).join('');
+
+    document.getElementById('fee-structure-list').innerHTML = fees?.length
+        ? fees.map(fee => `<div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+            <div>
+                <p class="text-sm font-medium text-gray-800">${escapeHtml(fee.term || '--')}</p>
+                <p class="text-xs text-gray-500 mt-1">${escapeHtml(formatLabel(fee.student_type))}${fee.description ? ` - ${escapeHtml(fee.description)}` : ''}</p>
+            </div>
+            <span class="text-sm font-bold text-indigo-700">${formatKES(fee.amount)}</span>
+        </div>`).join('')
+        : '<p class="text-gray-400 text-sm">No fee structure has been published yet.</p>';
+
+    document.getElementById('payments-list').innerHTML = payments?.length
+        ? payments.map(payment => `<div class="border-b border-gray-100 last:border-0 pb-3 last:pb-0">
+            <p class="text-sm font-semibold text-green-700">${formatKES(payment.amount_paid)}</p>
+            <p class="text-xs text-gray-500 mt-1">${escapeHtml(payment.term || '--')} - ${escapeHtml(formatLabel(payment.payment_method))}</p>
+            <p class="text-xs text-gray-400 mt-1">${formatDate(payment.payment_date)}</p>
+        </div>`).join('')
+        : '<p class="text-gray-400 text-sm">No payments recorded yet.</p>';
+}
+
+function getFeeStructureQuery() {
+    let feeQuery = supabase.from('fee_structure').select('*').order('term');
+    if (academicYearId) feeQuery = feeQuery.eq('academic_year_id', academicYearId);
+    if (student?.student_type) feeQuery = feeQuery.eq('student_type', student.student_type);
+    return feeQuery;
+}
+
+async function getPaymentsForStudent() {
+    if (!student) return [];
+
+    if (student.id) {
+        let paymentQuery = supabase
+            .from('fee_payments')
+            .select('*')
+            .eq('student_id', student.id)
+            .order('payment_date', { ascending: false });
+        if (academicYearId) paymentQuery = paymentQuery.eq('academic_year_id', academicYearId);
+
+        const { data, error } = await paymentQuery;
+        if (error) {
+            console.warn('Fee payments lookup failed', error);
+            return [];
+        }
+        return data || [];
+    }
+
+    let paymentQuery = supabase
+        .from('fee_payments')
+        .select('*, students(id,admission_no,full_name,class_id,student_type,classes(name))')
+        .order('payment_date', { ascending: false });
+    if (academicYearId) paymentQuery = paymentQuery.eq('academic_year_id', academicYearId);
+
+    const { data, error } = await paymentQuery;
+    if (error) {
+        console.warn('Fee payments fallback lookup failed', error);
+        return [];
+    }
+
+    const matches = (data || []).filter(payment => matchesCurrentStudent(payment.students) || matchesCurrentStudent(payment));
+    enrichStudentFromMatchedRow(matches[0]);
+    return matches;
+}
+
+window.openPaymentModal = function(method) {
+    if (!student) {
+        showToast('No linked student found.', 'error');
+        return;
+    }
+
+    const isMpesa = method === 'mpesa';
+    document.getElementById('payment-method').value = method;
+    document.getElementById('payment-title').textContent = isMpesa ? 'Pay with M-Pesa' : 'Pay by Bank';
+    document.getElementById('mpesa-fields').classList.toggle('hidden', !isMpesa);
+    document.getElementById('bank-fields').classList.toggle('hidden', isMpesa);
+    document.getElementById('payment-note').textContent = isMpesa
+        ? 'M-Pesa STK push integration will connect here.'
+        : 'Bank transfer verification will connect here.';
+    document.getElementById('payment-reference').value = student.admission_no || '';
+    document.getElementById('payment-amount').value = feeBalance > 0 ? feeBalance : '';
+    document.getElementById('modal-payment').classList.remove('hidden');
+    replaceIcons();
+}
+
+window.hidePaymentModal = function() {
+    document.getElementById('modal-payment').classList.add('hidden');
+}
+
+window.submitPaymentRequest = function() {
+    const method = document.getElementById('payment-method').value;
+    const amount = Number(document.getElementById('payment-amount').value);
+    if (!amount || amount <= 0) {
+        showToast('Please enter the amount to pay.', 'error');
+        return;
+    }
+    if (method === 'mpesa' && !document.getElementById('payment-phone').value.trim()) {
+        showToast('Please enter the M-Pesa phone number.', 'error');
+        return;
+    }
+    if (method === 'bank' && !document.getElementById('payment-reference').value.trim()) {
+        showToast('Please enter the bank transaction reference.', 'error');
+        return;
+    }
+
+    hidePaymentModal();
+    showToast(method === 'mpesa'
+        ? 'M-Pesa payment flow is ready for integration.'
+        : 'Bank payment reference captured for integration.', 'info');
+}
+
+function matchesCurrentStudent(record) {
+    if (!record || !student) return false;
+
+    const targetAdmission = normaliseLookupValue(student.admission_no);
+    const recordAdmission = normaliseLookupValue(firstValue([
+        record.admission_no,
+        record.admissionNo,
+        record.student_admission_no,
+        record.studentAdmissionNo
+    ]));
+    if (targetAdmission && recordAdmission && targetAdmission === recordAdmission) return true;
+
+    const targetName = normaliseName(student.full_name);
+    const recordName = normaliseName(firstValue([
+        record.full_name,
+        record.student_name,
+        record.studentName,
+        record.name
+    ]));
+    return Boolean(targetName && recordName && (targetName === recordName || targetName.includes(recordName) || recordName.includes(targetName)));
+}
+
+function enrichStudentFromMatchedRow(row) {
+    if (!row || !student) return;
+
+    const linkedStudent = row.students || null;
+    if (linkedStudent && !matchesCurrentStudent(linkedStudent)) return;
+
+    const source = linkedStudent || row;
+    const merged = {
+        ...student,
+        admission_no: firstValue([source.admission_no, source.admissionNo, source.student_admission_no, student.admission_no]),
+        full_name: firstValue([source.full_name, source.student_name, source.studentName, source.name, student.full_name]),
+        class_id: source.class_id || student.class_id || null,
+        classes: source.classes || row.classes || student.classes || null,
+        student_type: source.student_type || student.student_type || '',
+        gender: source.gender || student.gender || '',
+        is_active: source.is_active ?? student.is_active
+    };
+
+    if (linkedStudent?.id) {
+        merged.id = linkedStudent.id;
+        merged._fromLogin = false;
+    }
+
+    student = merged;
+    renderStudent();
+}
+
+async function loadTimetables() {
+    if (!student) {
+        document.getElementById('timetables-list').innerHTML = '<p class="text-gray-400 text-sm">No linked student found.</p>';
+        return;
+    }
+
+    let query = supabase
+        .from('timetables')
+        .select('*, classes(name)')
+        .order('created_at', { ascending: false });
+
+    if (student.class_id) {
+        query = query.or(`type.eq.master,class_id.eq.${student.class_id}`);
+    } else {
+        query = query.eq('type', 'master');
+    }
+
+    const { data, error } = await query;
+    if (error) {
+        console.warn('Timetables lookup failed', error);
+        document.getElementById('timetables-list').innerHTML = '<p class="text-gray-400 text-sm">Timetables are not available right now.</p>';
+        return;
+    }
+    document.getElementById('timetables-list').innerHTML = data?.length
+        ? data.map(timetable => `<div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
+            <div>
+                <p class="text-sm font-medium text-gray-800">${escapeHtml(timetable.title || 'Timetable')}</p>
+                <p class="text-xs text-gray-500 mt-1">${escapeHtml(formatLabel(timetable.type))} - ${escapeHtml(timetable.classes?.name || 'All Classes')} - ${escapeHtml(timetable.term || '--')}</p>
+            </div>
+            <a href="${escapeHtml(timetable.file_url || '#')}" target="_blank" class="flex items-center gap-1 text-indigo-600 text-sm hover:text-indigo-800">
+                <i data-feather="download" class="w-4 h-4"></i> Download
+            </a>
+        </div>`).join('')
+        : '<p class="text-gray-400 text-sm">No timetables uploaded yet.</p>';
+    replaceIcons();
+}
+
+async function loadNewsPreview() {
+    const { data, error } = await supabase
+        .from('news_announcements')
+        .select('*')
+        .eq('is_published', true)
+        .order('published_at', { ascending: false })
+        .limit(4);
+    if (error) console.warn('News preview lookup failed', error);
+
+    document.getElementById('overview-news').innerHTML = renderNews(data, true);
+}
+
+async function loadNews() {
+    const { data, error } = await supabase
+        .from('news_announcements')
+        .select('*')
+        .eq('is_published', true)
+        .order('published_at', { ascending: false });
+    if (error) console.warn('News lookup failed', error);
+
+    document.getElementById('news-list').innerHTML = renderNews(data, false);
+}
+
+function renderNews(items, compact) {
+    const typeColors = {
+        urgent: 'bg-red-100 text-red-700',
+        general: 'bg-indigo-100 text-indigo-700',
+        event: 'bg-green-100 text-green-700',
+        fee: 'bg-yellow-100 text-yellow-700',
+        result: 'bg-purple-100 text-purple-700'
+    };
+
+    return items?.length
+        ? items.map(item => {
+            const content = compact && item.content?.length > 110
+                ? `${item.content.substring(0, 110)}...`
+                : item.content || '';
+            return `<div class="p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="text-xs px-2 py-0.5 rounded-full ${typeColors[item.type] || typeColors.general}">${escapeHtml(item.type || 'general')}</span>
+                    <span class="text-xs text-gray-400">${formatDate(item.published_at)}</span>
+                </div>
+                <p class="text-sm font-semibold text-gray-800">${escapeHtml(item.title || 'Announcement')}</p>
+                <p class="text-sm text-gray-600 mt-2">${escapeHtml(content)}</p>
+            </div>`;
+        }).join('')
+        : '<p class="text-gray-400 text-sm">No announcements yet.</p>';
+}
+
+function setText(id, value) {
+    document.getElementById(id).textContent = value;
+}
+
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[char]));
+}
+
+function escapeAttr(value) {
+    return String(value ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
+function slugify(value) {
+    return String(value || 'report-form')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'report-form';
+}
+
+function capitalize(value) {
+    if (!value) return '--';
+    return String(value).charAt(0).toUpperCase() + String(value).slice(1);
+}
+
+function formatLabel(value) {
+    if (!value) return '--';
+    return capitalize(String(value).replace(/_/g, ' '));
+}
+
+init();
+</script>
+<script>
+    if (window.feather?.replace) window.feather.replace();
+</script>
+</body>
+</html>

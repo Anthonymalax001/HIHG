@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Kisasi Secondary School</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        .fixed.inset-0 > .bg-white {
+            max-height: calc(100vh - 2rem);
+            overflow-y: auto;
+        }
+
+        @media (max-width: 640px) {
+            section > div.bg-white,
+            section > div.grid > div.bg-white {
+                padding: 1rem;
+            }
+
+            section .flex.items-center.justify-between {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: .75rem;
+            }
+
+            section .flex.items-center.justify-between > div.flex {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+
+            section .flex.items-center.justify-between button,
+            section .flex.items-center.justify-between select {
+                width: 100%;
+                justify-content: center;
+            }
+
+            table {
+                min-width: 720px;
+            }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased bg-gray-100">
+
+<div class="flex min-h-screen lg:h-screen lg:overflow-hidden">
+    <aside id="sidebar" class="w-64 bg-indigo-900 text-white flex flex-col fixed inset-y-0 left-0 z-30 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-xl lg:shadow-none">
+        <div class="px-6 py-5 border-b border-indigo-800 flex items-start justify-between gap-3">
+            <div>
+                <h1 class="text-lg font-bold">Kisasi Secondary</h1>
+                <p class="text-xs text-indigo-300 mt-1">Admin Portal</p>
+            </div>
+            <button onclick="closeSidebar()" class="lg:hidden text-indigo-200 hover:text-white">
+                <i data-feather="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+        <nav class="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
+            <a href="#" onclick="showSection('overview')" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium bg-indigo-800 text-white">
+                <i data-feather="grid" class="w-4 h-4"></i> Overview
+            </a>
+            <a href="#" onclick="showSection('students')" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-indigo-200 hover:bg-indigo-800 hover:text-white transition">
+                <i data-feather="users" class="w-4 h-4"></i> Students
+            </a>
+            <a href="#" onclick="showSection('teachers')" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-indigo-200 hover:bg-indigo-800 hover:text-white transition">
+                <i data-feather="user-check" class="w-4 h-4"></i> Teachers
+            </a>
+            <a href="#" onclick="showSection('classes')" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-indigo-200 hover:bg-indigo-800 hover:text-white transition">
+                <i data-feather="book-open" class="w-4 h-4"></i> Classes
+            </a>
+            <a href="#" onclick="showSection('timetables')" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-indigo-200 hover:bg-indigo-800 hover:text-white transition">
+                <i data-feather="calendar" class="w-4 h-4"></i> Timetables
+            </a>
+            <a href="#" onclick="showSection('results')" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-indigo-200 hover:bg-indigo-800 hover:text-white transition">
+                <i data-feather="award" class="w-4 h-4"></i> Results
+            </a>
+            <a href="#" onclick="showSection('fees')" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-indigo-200 hover:bg-indigo-800 hover:text-white transition">
+                <i data-feather="dollar-sign" class="w-4 h-4"></i> Fees
+            </a>
+            <a href="#" onclick="showSection('news')" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-indigo-200 hover:bg-indigo-800 hover:text-white transition">
+                <i data-feather="bell" class="w-4 h-4"></i> News & Announcements
+            </a>
+            <a href="#" onclick="showSection('downloads')" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-indigo-200 hover:bg-indigo-800 hover:text-white transition">
+                <i data-feather="download" class="w-4 h-4"></i> Downloads
+            </a>
+            <a href="#" onclick="showSection('admissions')" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-indigo-200 hover:bg-indigo-800 hover:text-white transition">
+                <i data-feather="file-plus" class="w-4 h-4"></i> Admissions
+            </a>
+        </nav>
+        <div class="px-4 py-4 border-t border-indigo-800">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-8 h-8 bg-indigo-600 rounded-full flex items-center justify-center">
+                    <i data-feather="user" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <p id="admin-name" class="text-sm font-medium">Admin</p>
+                    <p class="text-xs text-indigo-300">Administrator</p>
+                </div>
+            </div>
+            <button onclick="handleSignOut()" class="w-full flex items-center gap-2 px-3 py-2 text-sm text-indigo-200 hover:text-white hover:bg-indigo-800 rounded-lg transition">
+                <i data-feather="log-out" class="w-4 h-4"></i> Sign Out
+            </button>
+        </div>
+    </aside>
+    <div id="sidebar-overlay" onclick="closeSidebar()" class="hidden fixed inset-0 bg-black/40 z-20 lg:hidden"></div>
+
+    <main class="ml-0 lg:ml-64 flex-1 min-h-screen lg:overflow-y-auto w-full min-w-0">
+        <header class="bg-white shadow-sm px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between sticky top-0 z-20 gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <button onclick="toggleSidebar()" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50">
+                    <i data-feather="menu" class="w-5 h-5"></i>
+                </button>
+                <h2 id="page-title" class="text-lg sm:text-xl font-bold text-gray-800 truncate">Overview</h2>
+            </div>
+            <div class="hidden sm:flex items-center gap-3">
+                <span class="text-sm text-gray-500 whitespace-nowrap" id="current-date"></span>
+            </div>
+        </header>
+
+        <div class="p-4 sm:p-6 lg:p-8">
+
+            <!-- OVERVIEW -->
+            <section id="section-overview">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="bg-indigo-100 p-3 rounded-lg">
+                                <i data-feather="users" class="text-indigo-600 w-6 h-6"></i>
+                            </div>
+                        </div>
+                        <p class="text-2xl font-bold text-gray-800" id="stat-students">—</p>
+                        <p class="text-sm text-gray-500 mt-1">Total Students</p>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="bg-green-100 p-3 rounded-lg">
+                                <i data-feather="user-check" class="text-green-600 w-6 h-6"></i>
+                            </div>
+                        </div>
+                        <p class="text-2xl font-bold text-gray-800" id="stat-teachers">—</p>
+                        <p class="text-sm text-gray-500 mt-1">Total Teachers</p>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="bg-yellow-100 p-3 rounded-lg">
+                                <i data-feather="file-text" class="text-yellow-600 w-6 h-6"></i>
+                            </div>
+                        </div>
+                        <p class="text-2xl font-bold text-gray-800" id="stat-applications">—</p>
+                        <p class="text-sm text-gray-500 mt-1">Pending Applications</p>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="bg-red-100 p-3 rounded-lg">
+                                <i data-feather="alert-circle" class="text-red-600 w-6 h-6"></i>
+                            </div>
+                        </div>
+                        <p class="text-2xl font-bold text-gray-800" id="stat-results">—</p>
+                        <p class="text-sm text-gray-500 mt-1">Results Pending Review</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Recent Announcements</h3>
+                    <div id="recent-news" class="space-y-3">
+                        <p class="text-gray-400 text-sm">Loading...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STUDENTS -->
+            <section id="section-students" class="hidden">
+                <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800">All Students</h3>
+                        <button onclick="showModal('modal-add-student')" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition flex items-center gap-2">
+                            <i data-feather="plus" class="w-4 h-4"></i> Add Student
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead>
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Adm No</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Class</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Gender</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="students-table" class="divide-y divide-gray-100">
+                                <tr><td colspan="6" class="px-4 py-4 text-center text-gray-400 text-sm">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TEACHERS -->
+            <section id="section-teachers" class="hidden">
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800">All Teachers</h3>
+                        <button onclick="showModal('modal-add-teacher')" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition flex items-center gap-2">
+                            <i data-feather="plus" class="w-4 h-4"></i> Add Teacher
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead>
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Phone</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teachers-table" class="divide-y divide-gray-100">
+                                <tr><td colspan="4" class="px-4 py-4 text-center text-gray-400 text-sm">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CLASSES -->
+            <section id="section-classes" class="hidden">
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800">Classes</h3>
+                        <button onclick="showModal('modal-add-class')" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition flex items-center gap-2">
+                            <i data-feather="plus" class="w-4 h-4"></i> Add Class
+                        </button>
+                    </div>
+                    <div id="classes-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <p class="text-gray-400 text-sm">Loading...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TIMETABLES -->
+            <section id="section-timetables" class="hidden">
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800">Timetables</h3>
+                        <button onclick="showModal('modal-upload-timetable')" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition flex items-center gap-2">
+                            <i data-feather="upload" class="w-4 h-4"></i> Upload Timetable
+                        </button>
+                    </div>
+                    <div id="timetables-list" class="space-y-3">
+                        <p class="text-gray-400 text-sm">Loading...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RESULTS -->
+            <section id="section-results" class="hidden">
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800">Exam Results</h3>
+                        <div class="flex gap-2">
+                            <select id="results-filter-term" class="border border-gray-300 rounded-lg px-3 py-2 text-sm" onchange="loadResults()">
+                                <option value="Term 1">Term 1</option>
+                                <option value="Term 2">Term 2</option>
+                                <option value="Term 3">Term 3</option>
+                            </select>
+                            <button onclick="publishResults()" class="bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition flex items-center gap-2">
+                                <i data-feather="check-circle" class="w-4 h-4"></i> Publish All
+                            </button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead>
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Student</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Subject</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Marks</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Grade</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="results-table" class="divide-y divide-gray-100">
+                                <tr><td colspan="6" class="px-4 py-4 text-center text-gray-400 text-sm">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FEES -->
+            <section id="section-fees" class="hidden">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-gray-800">Fee Structure</h3>
+                            <button onclick="showModal('modal-fee-structure')" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition flex items-center gap-2">
+                                <i data-feather="plus" class="w-4 h-4"></i> Set Fees
+                            </button>
+                        </div>
+                        <div id="fee-structure-list" class="space-y-3">
+                            <p class="text-gray-400 text-sm">Loading...</p>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-gray-800">Recent Payments</h3>
+                            <button onclick="showModal('modal-record-payment')" class="bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition flex items-center gap-2">
+                                <i data-feather="plus" class="w-4 h-4"></i> Record Payment
+                            </button>
+                        </div>
+                        <div id="payments-list" class="space-y-3">
+                            <p class="text-gray-400 text-sm">Loading...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- NEWS -->
+            <section id="section-news" class="hidden">
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800">News & Announcements</h3>
+                        <button onclick="showModal('modal-add-news')" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition flex items-center gap-2">
+                            <i data-feather="plus" class="w-4 h-4"></i> Post Announcement
+                        </button>
+                    </div>
+                    <div id="news-list" class="space-y-3">
+                        <p class="text-gray-400 text-sm">Loading...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DOWNLOADS -->
+            <section id="section-downloads" class="hidden">
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800">Downloads</h3>
+                        <button onclick="showModal('modal-add-download')" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition flex items-center gap-2">
+                            <i data-feather="upload" class="w-4 h-4"></i> Upload File
+                        </button>
+                    </div>
+                    <div id="downloads-list" class="space-y-3">
+                        <p class="text-gray-400 text-sm">Loading...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ADMISSIONS -->
+            <section id="section-admissions" class="hidden">
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-6">Admission Applications</h3>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead>
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Student Name</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Parent</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Phone</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">KCPE</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admissions-table" class="divide-y divide-gray-100">
+                                <tr><td colspan="7" class="px-4 py-4 text-center text-gray-400 text-sm">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+</div>
+
+<!-- ===== MODALS ===== -->
+
+<!-- Add Student Modal — includes parent login info section -->
+<div id="modal-add-student" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold">Add Student</h3>
+            <button onclick="hideModal('modal-add-student')"><i data-feather="x" class="w-5 h-5 text-gray-400"></i></button>
+        </div>
+        <div class="space-y-3">
+            <input id="s-admno" type="text" placeholder="Admission Number" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            <input id="s-name" type="text" placeholder="Student Full Name" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            <select id="s-gender" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <option value="">Select Gender</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+            </select>
+            <select id="s-type" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <option value="day">Day Scholar</option>
+                <option value="boarding">Boarding</option>
+            </select>
+            <select id="s-class" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <option value="">Select Class</option>
+            </select>
+            <input id="s-dob" type="date" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            <!-- Divider -->
+            <div class="border-t border-gray-200 pt-3 mt-1">
+                <p class="text-xs text-gray-500 mb-2 font-medium">Parent/Guardian Info</p>
+                <input id="s-parent-name" type="text" placeholder="Parent/Guardian Full Name" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <p class="text-xs text-gray-400 mt-1">Parent logs in with: Student Name + Admission No as password</p>
+            </div>
+        </div>
+        <div class="flex gap-3 mt-6">
+            <button onclick="hideModal('modal-add-student')" class="flex-1 border border-gray-300 text-gray-700 py-2 rounded-lg text-sm hover:bg-gray-50">Cancel</button>
+            <button onclick="addStudent()" id="add-student-btn" class="flex-1 bg-indigo-600 text-white py-2 rounded-lg text-sm hover:bg-indigo-700">Add Student</button>
+        </div>
+    </div>
+</div>
+
+<!-- Parent Credentials Modal -->
+<div id="modal-parent-credentials" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-green-700 flex items-center gap-2">
+                <i data-feather="check-circle" class="w-5 h-5"></i> Student & Parent Account Created!
+            </h3>
+        </div>
+        <p class="text-sm text-gray-600 mb-4">Share these login details with the parent via WhatsApp or SMS:</p>
+        <div id="parent-credentials-box" class="bg-gray-50 border border-gray-200 rounded-lg p-4 space-y-2 text-sm font-mono"></div>
+        <button onclick="copyParentCredentials()" class="w-full mt-4 bg-indigo-600 text-white py-2 rounded-lg text-sm hover:bg-indigo-700 flex items-center justify-center gap-2">
+            <i data-feather="copy" class="w-4 h-4"></i> Copy Login Details
+        </button>
+        <button onclick="hideModal('modal-parent-credentials'); loadStudents();" class="w-full mt-2 border border-gray-300 text-gray-700 py-2 rounded-lg text-sm hover:bg-gray-50">
+            Done
+        </button>
+    </div>
+</div>
+
+<!-- Add Teacher Modal -->
+<div id="modal-add-teacher" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold">Add Teacher</h3>
+            <button onclick="hideModal('modal-add-teacher')"><i data-feather="x" class="w-5 h-5 text-gray-400"></i></button>
+        </div>
+        <div class="space-y-3">
+            <input id="t-name" type="text" placeholder="Full Name" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            <input id="t-email" type="email" placeholder="Email Address" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            <input id="t-phone" type="tel" inputmode="numeric" maxlength="10" pattern="(07|01)[0-9]{8}" placeholder="Phone Number (07XXXXXXXX)" oninput="limitTeacherPhone(this)" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            <div class="relative">
+                <input id="t-password" type="text" placeholder="Set Password for Teacher" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm pr-24">
+                <button onclick="generatePassword()" class="absolute right-2 top-1/2 -translate-y-1/2 text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 px-2 py-1 rounded">Generate</button>
+            </div>
+        </div>
+        <p class="text-xs text-gray-400 mt-2">After adding, you will get the login details to send to the teacher via WhatsApp or SMS.</p>
+        <div class="flex gap-3 mt-4">
+            <button onclick="hideModal('modal-add-teacher')" class="flex-1 border border-gray-300 text-gray-700 py-2 rounded-lg text-sm hover:bg-gray-50">Cancel</button>
+            <button onclick="addTeacher()" id="add-teacher-btn" class="flex-1 bg-indigo-600 text-white py-2 rounded-lg text-sm hover:bg-indigo-700">Add Teacher</button>
+        </div>
+    </div>
+</div>
+
+<!-- Teacher Credentials Modal -->
+<div id="modal-teacher-credentials" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-green-700 flex items-center gap-2">
+                <i data-feather="check-circle" class="w-5 h-5"></i> Teacher Added Successfully!
+            </h3>
+        </div>
+        <p class="text-sm text-gray-600 mb-4">Copy the details below and send to the teacher via WhatsApp or SMS:</p>
+        <div id="credentials-box" class="bg-gray-50 border border-gray-200 rounded-lg p-4 space-y-2 text-sm font-mono"></div>
+        <button onclick="copyCredentials()" class="w-full mt-4 bg-indigo-600 text-white py-2 rounded-lg text-sm hover:bg-indigo-700 flex items-center justify-center gap-2">
+            <i data-feather="copy" class="w-4 h-4"></i> Copy Login Details
+        </button>
+        <button onclick="hideModal('modal-teacher-credentials'); loadTeachers();" class="w-full mt-2 border border-gray-300 text-gray-700 py-2 rounded-lg text-sm hover:bg-gray-50">
+            Done
+        </button>
+    </div>
+</div>
+
+<!-- Add Class Modal -->
+<div id="modal-add-class" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold">Add Class</h3>
+            <button onclick="hideModal('modal-add-class')"><i data-feather="x" class="w-5 h-5 text-gray-400"></i></button>
+        </div>
+        <div class="space-y-3">
+            <input id="c-name" type="text" placeholder="Class Name (e.g. Form 1 East)" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            <select id="c-form" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <option value="1">Form 1</option>
+                <option value="2">Form 2</option>
+                <option value="3">Form 3</option>
+                <option value="4">Form 4</option>
+            </select>
+            <input id="c-stream" type="text" placeholder="Stream (e.g. East, West)" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            <select id="c-teacher" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <option value="">Assign Class Teacher</option>
+            </select>
+        </div>
+        <div class="flex gap-3 mt-6">
+            <button onclick="hideModal('modal-add-class')" class="flex-1 border border-gray-300 text-gray-700 py-2 rounded-lg text-sm hover:bg-gray-50">Cancel</button>
+            <button onclick="addClass()" class="flex-1 bg-indigo-600 text-white py-2 rounded-lg text-sm hover:bg-indigo-700">Add Class</button>
+        </div>
+    </div>
+</div>
+
+<!-- Upload Timetable Modal -->
+<div id="modal-upload-timetable" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold">Upload Timetable</h3>
+            <button onclick="hideModal('modal-upload-timetable')"><i data-feather="x" class="w-5 h-5 text-gray-400"></i></button>
+        </div>
+        <div class="space-y-3">
+            <input id="tt-title" type="text" placeholder="Timetable Title" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            <select id="tt-type" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" onchange="toggleTimetableTarget()">
+                <option value="master">Master Timetable</option>
+                <option value="class">Class Timetable</option>
+                <option value="teacher">Teacher Timetable</option>
+            </select>
+            <select id="tt-class" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm hidden">
+                <option value="">Select Class</option>
+            </select>
+            <select id="tt-teacher" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm hidden">
+                <option value="">Select Teacher</option>
+            </select>
+            <select id="tt-term" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <option value="Term 1">Term 1</option>
+                <option value="Term 2">Term 2</option>
+                <option value="Term 3">Term 3</option>
+            </select>
+            <div class="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center">
+                <input id="tt-file" type="file" accept=".pdf,.xlsx,.xls,.docx" class="hidden" onchange="updateFileName()">
+                <label for="tt-file" class="cursor-pointer">
+                    <i data-feather="upload-cloud" class="w-8 h-8 text-gray-400 mx-auto mb-2"></i>
+                    <p class="text-sm text-gray-500">Click to upload PDF or Excel</p>
+                    <p id="tt-filename" class="text-xs text-indigo-600 mt-1"></p>
+                </label>
+            </div>
+        </div>
+        <div class="flex gap-3 mt-6">
+            <button onclick="hideModal('modal-upload-timetable')" class="flex-1 border border-gray-300 text-gray-700 py-2 rounded-lg text-sm hover:bg-gray-50">Cancel</button>
+            <button onclick="uploadTimetable()" class="flex-1 bg-indigo-600 text-white py-2 rounded-lg text-sm hover:bg-indigo-700">Upload</button>
+        </div>
+    </div>
+</div>
+
+<!-- Add News Modal -->
+<div id="modal-add-news" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-lg p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold">Post Announcement</h3>
+            <button onclick="hideModal('modal-add-news')"><i data-feather="x" class="w-5 h-5 text-gray-400"></i></button>
+        </div>
+        <div class="space-y-3">
+            <input id="n-title" type="text" placeholder="Title" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            <select id="n-type" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <option value="general">General</option>
+                <option value="urgent">Urgent</option>
+                <option value="event">Event</option>
+                <option value="result">Result</option>
+                <option value="fee">Fee</option>
+            </select>
+            <textarea id="n-content" rows="5" placeholder="Announcement content..." class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"></textarea>
+            <label class="flex items-center gap-2 text-sm text-gray-600">
+                <input id="n-publish" type="checkbox" class="rounded"> Publish immediately
+            </label>
+        </div>
+        <div class="flex gap-3 mt-6">
+            <button onclick="hideModal('modal-add-news')" class="flex-1 border border-gray-300 text-gray-700 py-2 rounded-lg text-sm hover:bg-gray-50">Cancel</button>
+            <button onclick="postNews()" class="flex-1 bg-indigo-600 text-white py-2 rounded-lg text-sm hover:bg-indigo-700">Post</button>
+        </div>
+    </div>
+</div>
+
+<!-- Record Payment Modal -->
+<div id="modal-record-payment" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold">Record Fee Payment</h3>
+            <button onclick="hideModal('modal-record-payment')"><i data-feather="x" class="w-5 h-5 text-gray-400"></i></button>
+        </div>
+        <div class="space-y-3">
+            <select id="p-student" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <option value="">Select Student</option>
+            </select>
+            <select id="p-term" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <option value="Term 1">Term 1</option>
+                <option value="Term 2">Term 2</option>
+                <option value="Term 3">Term 3</option>
+            </select>
+            <input id="p-amount" type="number" placeholder="Amount (KES)" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            <select id="p-method" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <option value="mpesa">M-Pesa</option>
+                <option value="bank">Bank Transfer</option>
+                <option value="cash">Cash</option>
+            </select>
+            <input id="p-ref" type="text" placeholder="Transaction Reference" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            <input id="p-date" type="date" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+        </div>
+        <div class="flex gap-3 mt-6">
+            <button onclick="hideModal('modal-record-payment')" class="flex-1 border border-gray-300 text-gray-700 py-2 rounded-lg text-sm hover:bg-gray-50">Cancel</button>
+            <button onclick="recordPayment()" class="flex-1 bg-green-600 text-white py-2 rounded-lg text-sm hover:bg-green-700">Record Payment</button>
+        </div>
+    </div>
+</div>
+
+<!-- Add Download Modal -->
+<div id="modal-add-download" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold">Upload File</h3>
+            <button onclick="hideModal('modal-add-download')"><i data-feather="x" class="w-5 h-5 text-gray-400"></i></button>
+        </div>
+        <div class="space-y-3">
+            <input id="d-title" type="text" placeholder="File Title" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            <input id="d-desc" type="text" placeholder="Description (optional)" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            <select id="d-category" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <option value="results">Report Forms / Results</option>
+                <option value="forms">Forms</option>
+                <option value="calendar">Academic Calendar</option>
+                <option value="fees">Fee Structure</option>
+                <option value="general">General</option>
+            </select>
+            <select id="d-student" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <option value="">Attach to student report form</option>
+            </select>
+            <select id="d-term" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <option value="Term 1">Term 1</option>
+                <option value="Term 2">Term 2</option>
+                <option value="Term 3">Term 3</option>
+            </select>
+            <div class="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center">
+                <input id="d-file" type="file" class="hidden" onchange="updateDownloadFileName()">
+                <label for="d-file" class="cursor-pointer">
+                    <i data-feather="upload-cloud" class="w-8 h-8 text-gray-400 mx-auto mb-2"></i>
+                    <p class="text-sm text-gray-500">Click to upload file</p>
+                    <p id="d-filename" class="text-xs text-indigo-600 mt-1"></p>
+                </label>
+            </div>
+        </div>
+        <div class="flex gap-3 mt-6">
+            <button onclick="hideModal('modal-add-download')" class="flex-1 border border-gray-300 text-gray-700 py-2 rounded-lg text-sm hover:bg-gray-50">Cancel</button>
+            <button onclick="uploadDownload()" class="flex-1 bg-indigo-600 text-white py-2 rounded-lg text-sm hover:bg-indigo-700">Upload</button>
+        </div>
+    </div>
+</div>
+
+<!-- Fee Structure Modal -->
+<div id="modal-fee-structure" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold">Set Fee Structure</h3>
+            <button onclick="hideModal('modal-fee-structure')"><i data-feather="x" class="w-5 h-5 text-gray-400"></i></button>
+        </div>
+        <div class="space-y-3">
+            <select id="fs-term" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <option value="Term 1">Term 1</option>
+                <option value="Term 2">Term 2</option>
+                <option value="Term 3">Term 3</option>
+            </select>
+            <select id="fs-type" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <option value="boarding">Boarding</option>
+                <option value="day">Day Scholar</option>
+            </select>
+            <input id="fs-amount" type="number" placeholder="Amount (KES)" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            <input id="fs-desc" type="text" placeholder="Description (optional)" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+        </div>
+        <div class="flex gap-3 mt-6">
+            <button onclick="hideModal('modal-fee-structure')" class="flex-1 border border-gray-300 text-gray-700 py-2 rounded-lg text-sm hover:bg-gray-50">Cancel</button>
+            <button onclick="saveFeeStructure()" class="flex-1 bg-indigo-600 text-white py-2 rounded-lg text-sm hover:bg-indigo-700">Save</button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+import { supabase, requireRole, showToast, formatDate, formatKES } from '../../js/supabase.js?v=portal-stable-5';
+
+let profile = null;
+let academicYearId = null;
+
+function replaceIcons() {
+    if (window.feather?.replace) window.feather.replace();
+}
+
+function setSidebarOpen(open) {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+    if (!sidebar || !overlay) return;
+    sidebar.classList.toggle('-translate-x-full', !open);
+    overlay.classList.toggle('hidden', !open);
+    document.body.classList.toggle('overflow-hidden', open);
+    replaceIcons();
+}
+
+window.toggleSidebar = function() {
+    const sidebar = document.getElementById('sidebar');
+    setSidebarOpen(sidebar?.classList.contains('-translate-x-full'));
+}
+
+window.closeSidebar = function() {
+    setSidebarOpen(false);
+}
+
+async function init() {
+    profile = await requireRole('admin');
+    document.getElementById('admin-name').textContent = profile.full_name;
+    document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-KE', {
+        weekday:'long', day:'numeric', month:'long', year:'numeric'
+    });
+    const { data: yr } = await supabase.from('academic_years').select('id').eq('is_current', true).single();
+    academicYearId = yr?.id;
+    await loadOverview();
+    replaceIcons();
+}
+
+window.showSection = function(name, el) {
+    document.querySelectorAll('[id^="section-"]').forEach(s => s.classList.add('hidden'));
+    document.getElementById(`section-${name}`).classList.remove('hidden');
+    document.getElementById('page-title').textContent = name.charAt(0).toUpperCase() + name.slice(1);
+    document.querySelectorAll('.nav-item').forEach(i => {
+        i.classList.remove('bg-indigo-800', 'text-white');
+        i.classList.add('text-indigo-200');
+    });
+    const activeNav = el || (typeof event !== 'undefined' ? event.currentTarget : null) || document.querySelector(`.nav-item[onclick*="'${name}'"]`);
+    activeNav?.classList.add('bg-indigo-800', 'text-white');
+    activeNav?.classList.remove('text-indigo-200');
+    const loaders = { students:loadStudents, teachers:loadTeachers, classes:loadClasses, timetables:loadTimetables, results:loadResults, fees:loadFees, news:loadNews, downloads:loadDownloads, admissions:loadAdmissions };
+    if (loaders[name]) loaders[name]();
+    closeSidebar();
+    replaceIcons();
+}
+
+window.handleSignOut = async function() {
+    await supabase.auth.signOut();
+    window.location.href = '../../admin/';
+}
+window.showModal = function(id) { document.getElementById(id).classList.remove('hidden'); replaceIcons(); }
+window.hideModal = function(id) { document.getElementById(id).classList.add('hidden'); }
+
+// ---- OVERVIEW ----
+async function loadOverview() {
+    const [{ count: sc }, { count: tc }, { count: ac }, { count: rc }] = await Promise.all([
+        supabase.from('students').select('*', { count:'exact', head:true }).eq('is_active', true),
+        supabase.from('profiles').select('*', { count:'exact', head:true }).eq('role', 'teacher').eq('is_active', true),
+        supabase.from('admission_applications').select('*', { count:'exact', head:true }).eq('status', 'pending'),
+        supabase.from('exam_results').select('*', { count:'exact', head:true }).eq('status', 'submitted'),
+    ]);
+    document.getElementById('stat-students').textContent = sc ?? 0;
+    document.getElementById('stat-teachers').textContent = tc ?? 0;
+    document.getElementById('stat-applications').textContent = ac ?? 0;
+    document.getElementById('stat-results').textContent = rc ?? 0;
+
+    const { data: news } = await supabase.from('news_announcements').select('title,type,created_at').order('created_at', { ascending:false }).limit(5);
+    const typeColors = { urgent:'bg-red-100 text-red-700', general:'bg-indigo-100 text-indigo-700', event:'bg-green-100 text-green-700', fee:'bg-yellow-100 text-yellow-700', result:'bg-purple-100 text-purple-700' };
+    document.getElementById('recent-news').innerHTML = news?.length
+        ? news.map(n => `<div class="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
+            <span class="text-sm text-gray-700">${n.title}</span>
+            <div class="flex items-center gap-2">
+                <span class="text-xs px-2 py-1 rounded-full ${typeColors[n.type] || 'bg-gray-100 text-gray-600'}">${n.type}</span>
+                <span class="text-xs text-gray-400">${formatDate(n.created_at)}</span>
+            </div></div>`).join('')
+        : '<p class="text-gray-400 text-sm">No announcements yet.</p>';
+}
+
+// ---- STUDENTS ----
+async function loadStudents() {
+    const { data } = await supabase.from('students').select('*, classes(name)').order('full_name');
+    document.getElementById('students-table').innerHTML = data?.length
+        ? data.map(s => `<tr class="hover:bg-gray-50">
+            <td class="px-4 py-3 text-sm font-mono text-gray-700">${s.admission_no}</td>
+            <td class="px-4 py-3 text-sm text-gray-800 font-medium">${s.full_name}</td>
+            <td class="px-4 py-3 text-sm text-gray-600">${s.classes?.name || '—'}</td>
+            <td class="px-4 py-3 text-sm text-gray-600 capitalize">${s.student_type}</td>
+            <td class="px-4 py-3 text-sm text-gray-600 capitalize">${s.gender}</td>
+            <td class="px-4 py-3"><span class="px-2 py-1 rounded-full text-xs ${s.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${s.is_active ? 'Active' : 'Inactive'}</span></td>
+            </tr>`).join('')
+        : '<tr><td colspan="6" class="px-4 py-4 text-center text-gray-400 text-sm">No students found.</td></tr>';
+
+    const { data: classes } = await supabase.from('classes').select('id,name').order('name');
+    document.getElementById('s-class').innerHTML = '<option value="">Select Class</option>' + (classes||[]).map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+}
+
+window.addStudent = async function() {
+    const admno      = document.getElementById('s-admno').value.trim();
+    const name       = document.getElementById('s-name').value.trim();
+    const gender     = document.getElementById('s-gender').value;
+    const type       = document.getElementById('s-type').value;
+    const classId    = document.getElementById('s-class').value;
+    const dob        = document.getElementById('s-dob').value;
+    const parentName = document.getElementById('s-parent-name').value.trim();
+
+    if (!admno || !name || !gender) { showToast('Please fill all required fields.', 'error'); return; }
+    if (!parentName) { showToast('Please enter parent/guardian name.', 'error'); return; }
+
+    const btn = document.getElementById('add-student-btn');
+    btn.textContent = 'Adding...';
+    btn.disabled = true;
+
+    try {
+        // 1. Add student to DB
+        const { data: studentData, error: studentError } = await supabase
+            .from('students')
+            .insert({
+                admission_no: admno, full_name: name, gender, student_type: type,
+                class_id: classId || null, date_of_birth: dob || null,
+                academic_year_id: academicYearId, is_active: true
+            })
+            .select()
+            .single();
+
+        if (studentError) { showToast(studentError.message, 'error'); return; }
+
+        // 2. Create parent auth account via Edge Function
+        const { data: { session } } = await supabase.auth.getSession();
+        const response = await fetch(
+            `${supabase.supabaseUrl}/functions/v1/create-parent`,
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${session.access_token}`
+                },
+                body: JSON.stringify({
+                    studentName: name,
+                    admissionNo: admno,
+                    studentId: studentData.id,
+                    parentName
+                })
+            }
+        );
+
+        const result = await response.json();
+        if (!result.success) {
+            // Student was added but parent account failed — still show success but warn
+            showToast(`Student added but parent account failed: ${result.error}`, 'warning');
+            hideModal('modal-add-student');
+            loadStudents();
+            return;
+        }
+
+        await syncParentStudentLink(result, studentData, name);
+
+        // 3. Show parent credentials
+        hideModal('modal-add-student');
+
+        const loginUrl = `${window.location.origin}/login.html?signout=1`;
+
+        document.getElementById('parent-credentials-box').innerHTML = `
+            <p class="text-gray-700">👨‍👩‍👦 <strong>Student:</strong> ${name}</p>
+            <p class="text-gray-700">🔢 <strong>Adm No:</strong> ${admno}</p>
+            <p class="text-gray-700">👤 <strong>Parent:</strong> ${parentName}</p>
+            <hr class="border-gray-200 my-2">
+            <p class="text-gray-700 font-semibold">Parent Login Details:</p>
+            <p class="text-gray-700">🔗 <strong>Login Page:</strong> ${loginUrl}</p>
+            <p class="text-gray-700">👤 <strong>Username:</strong> ${name}</p>
+            <p class="text-gray-700">🔑 <strong>Password:</strong> ${admno}</p>
+            <hr class="border-gray-200 my-1">
+            <p class="text-xs text-gray-400">Parent uses Student Name + Admission Number to log in.</p>
+        `;
+
+        window._lastParentCredentials =
+`Kisasi Secondary School - Parent Portal Login
+
+Student: ${name} (Adm No: ${admno})
+
+Login Page: ${loginUrl}
+Username: ${name}
+Password: ${admno}
+
+👉 Use the "Parent / Student" tab to sign in.`;
+
+        showModal('modal-parent-credentials');
+        replaceIcons();
+
+        // Clear form
+        ['s-admno','s-name','s-dob','s-parent-name'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('s-gender').value = '';
+        document.getElementById('s-class').value = '';
+
+    } catch(e) {
+        showToast('Something went wrong. Try again.', 'error');
+        console.error(e);
+    } finally {
+        btn.textContent = 'Add Student';
+        btn.disabled = false;
+    }
+}
+
+async function syncParentStudentLink(result, studentData, studentName) {
+    try {
+        const parentId = result.userId
+            || result.user_id
+            || result.parentId
+            || result.parent_id
+            || result.user?.id
+            || result.profile?.id
+            || result.data?.user?.id
+            || result.data?.id;
+        const parentEmail = `${studentName.trim().toLowerCase().replace(/\s+/g, '_')}@kisasi.internal`;
+        const update = { student_id: studentData.id };
+
+        if (parentId) {
+            const { error } = await supabase.from('profiles').update(update).eq('id', parentId);
+            if (!error) return;
+            console.warn('Parent profile link by id failed', error);
+        }
+
+        const { error } = await supabase.from('profiles').update(update).eq('email', parentEmail);
+        if (error) console.warn('Parent profile link by email failed', error);
+    } catch (error) {
+        console.warn('Parent profile link failed', error);
+    }
+}
+
+window.copyParentCredentials = function() {
+    navigator.clipboard.writeText(window._lastParentCredentials || '').then(() => {
+        showToast('Login details copied! Send to parent via WhatsApp or SMS.', 'success');
+    });
+}
+
+// ---- TEACHERS ----
+async function loadTeachers() {
+    const { data } = await supabase.from('profiles').select('*').eq('role', 'teacher').order('full_name');
+    document.getElementById('teachers-table').innerHTML = data?.length
+        ? data.map(t => `<tr class="hover:bg-gray-50">
+            <td class="px-4 py-3 text-sm font-medium text-gray-800">${t.full_name}</td>
+            <td class="px-4 py-3 text-sm text-gray-600">${t.email || '—'}</td>
+            <td class="px-4 py-3 text-sm text-gray-600">${t.phone || '—'}</td>
+            <td class="px-4 py-3"><span class="px-2 py-1 rounded-full text-xs ${t.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${t.is_active ? 'Active' : 'Inactive'}</span></td>
+            </tr>`).join('')
+        : '<tr><td colspan="4" class="px-4 py-4 text-center text-gray-400 text-sm">No teachers found.</td></tr>';
+}
+
+window.generatePassword = function() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#';
+    let pwd = '';
+    for (let i = 0; i < 10; i++) pwd += chars.charAt(Math.floor(Math.random() * chars.length));
+    document.getElementById('t-password').value = pwd;
+}
+
+function cleanTeacherPhone(value) {
+    return String(value || '').replace(/\D/g, '').slice(0, 10);
+}
+
+function isValidTeacherPhone(phone) {
+    return /^(07|01)\d{8}$/.test(phone);
+}
+
+function teacherCreateErrorMessage(error) {
+    const message = String(error || 'Failed to add teacher.');
+    if (/not authorized|unauthorized/i.test(message)) {
+        return 'Not authorized. Log out, open /admin, sign in as admin, then try adding the teacher again.';
+    }
+    return message;
+}
+
+window.limitTeacherPhone = function(input) {
+    input.value = cleanTeacherPhone(input.value);
+}
+
+window.addTeacher = async function() {
+    const name     = document.getElementById('t-name').value.trim();
+    const email    = document.getElementById('t-email').value.trim();
+    const phoneInput = document.getElementById('t-phone');
+    const phone    = cleanTeacherPhone(phoneInput.value);
+    const password = document.getElementById('t-password').value.trim();
+    phoneInput.value = phone;
+
+    if (!name || !email || !phone || !password) { showToast('Please fill all required fields.', 'error'); return; }
+    if (!isValidTeacherPhone(phone)) { showToast('Phone number must be exactly 10 digits and start with 07 or 01.', 'error'); return; }
+
+    const btn = document.getElementById('add-teacher-btn');
+    btn.textContent = 'Adding...';
+    btn.disabled = true;
+
+    try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session?.access_token || profile?.role !== 'admin') {
+            showToast('Please sign in as admin again before adding a teacher.', 'error');
+            window.location.href = '../../admin/';
+            return;
+        }
+
+        const { data: result, error } = await supabase.functions.invoke('create-teacher', {
+            body: { name, email, phone, password }
+        });
+
+        if (error) { showToast(teacherCreateErrorMessage(error.message), 'error'); return; }
+        if (!result?.success) { showToast(teacherCreateErrorMessage(result?.error), 'error'); return; }
+
+        hideModal('modal-add-teacher');
+
+        const loginUrl = `${window.location.origin}/login.html?preview=1`;
+        document.getElementById('credentials-box').innerHTML = `
+            <p class="text-gray-700">👤 <strong>Name:</strong> ${name}</p>
+            <p class="text-gray-700">🔗 <strong>Login Page:</strong> ${loginUrl}</p>
+            <p class="text-gray-700">📧 <strong>Email:</strong> ${email}</p>
+            <p class="text-gray-700"><strong>Phone:</strong> ${phone}</p>
+            <p class="text-gray-700">🔑 <strong>Password:</strong> ${password}</p>
+            <hr class="border-gray-200 my-1">
+            <p class="text-xs text-gray-400">Tell teacher to click the <strong>Teacher</strong> tab when logging in.</p>
+        `;
+
+        window._lastCredentials =
+`Kisasi Secondary School - Teacher Login Details
+
+Login Page: ${loginUrl}
+Email: ${email}
+Phone: ${phone}
+Password: ${password}
+
+👉 Click the "Teacher" tab on the login page to sign in.`;
+
+        showModal('modal-teacher-credentials');
+        replaceIcons();
+
+        document.getElementById('t-name').value = '';
+        document.getElementById('t-email').value = '';
+        document.getElementById('t-phone').value = '';
+        document.getElementById('t-password').value = '';
+
+    } catch(e) {
+        showToast('Something went wrong. Try again.', 'error');
+        console.error(e);
+    } finally {
+        btn.textContent = 'Add Teacher';
+        btn.disabled = false;
+    }
+}
+
+window.copyCredentials = function() {
+    navigator.clipboard.writeText(window._lastCredentials || '').then(() => {
+        showToast('Login details copied! Send to teacher via WhatsApp or SMS.', 'success');
+    });
+}
+
+// ---- CLASSES ----
+async function loadClasses() {
+    const { data } = await supabase.from('classes').select('*, profiles(full_name)').order('form');
+    document.getElementById('classes-grid').innerHTML = data?.length
+        ? data.map(c => `<div class="border border-gray-200 rounded-lg p-4">
+            <h4 class="font-semibold text-gray-800">${c.name}</h4>
+            <p class="text-sm text-gray-500 mt-1">Form ${c.form} ${c.stream || ''}</p>
+            <p class="text-sm text-gray-500 mt-1">Class Teacher: ${c.profiles?.full_name || 'Not assigned'}</p>
+            </div>`).join('')
+        : '<p class="text-gray-400 text-sm">No classes found.</p>';
+
+    const { data: teachers } = await supabase.from('profiles').select('id,full_name').eq('role','teacher').order('full_name');
+    document.getElementById('c-teacher').innerHTML = '<option value="">Assign Class Teacher</option>' + (teachers||[]).map(t => `<option value="${t.id}">${t.full_name}</option>`).join('');
+}
+
+window.addClass = async function() {
+    const name      = document.getElementById('c-name').value.trim();
+    const form      = parseInt(document.getElementById('c-form').value);
+    const stream    = document.getElementById('c-stream').value.trim();
+    const teacherId = document.getElementById('c-teacher').value;
+    if (!name) { showToast('Please enter a class name.', 'error'); return; }
+    const { error } = await supabase.from('classes').insert({
+        name, form, stream: stream || null,
+        class_teacher_id: teacherId || null, academic_year_id: academicYearId
+    });
+    if (error) { showToast(error.message, 'error'); return; }
+    showToast('Class added!');
+    hideModal('modal-add-class');
+    loadClasses();
+}
+
+// ---- TIMETABLES ----
+async function loadTimetables() {
+    const { data } = await supabase.from('timetables').select('*, classes(name), profiles!timetables_teacher_id_fkey(full_name)').order('created_at', { ascending:false });
+    document.getElementById('timetables-list').innerHTML = data?.length
+        ? data.map(t => `<div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
+            <div>
+                <p class="text-sm font-medium text-gray-800">${t.title}</p>
+                <p class="text-xs text-gray-500 mt-1">${t.type} · ${t.term || ''} · ${t.classes?.name || t.profiles?.full_name || 'All'}</p>
+            </div>
+            <a href="${t.file_url}" target="_blank" class="flex items-center gap-1 text-indigo-600 text-sm hover:text-indigo-800">
+                <i data-feather="download" class="w-4 h-4"></i> Download
+            </a></div>`).join('')
+        : '<p class="text-gray-400 text-sm">No timetables uploaded yet.</p>';
+
+    const { data: classes } = await supabase.from('classes').select('id,name');
+    const { data: teachers } = await supabase.from('profiles').select('id,full_name').eq('role','teacher');
+    document.getElementById('tt-class').innerHTML = '<option value="">Select Class</option>' + (classes||[]).map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+    document.getElementById('tt-teacher').innerHTML = '<option value="">Select Teacher</option>' + (teachers||[]).map(t=>`<option value="${t.id}">${t.full_name}</option>`).join('');
+    replaceIcons();
+}
+
+window.toggleTimetableTarget = function() {
+    const type = document.getElementById('tt-type').value;
+    document.getElementById('tt-class').classList.toggle('hidden', type !== 'class');
+    document.getElementById('tt-teacher').classList.toggle('hidden', type !== 'teacher');
+}
+
+window.updateFileName = function() {
+    const file = document.getElementById('tt-file').files[0];
+    document.getElementById('tt-filename').textContent = file ? file.name : '';
+}
+
+window.uploadTimetable = async function() {
+    const title     = document.getElementById('tt-title').value.trim();
+    const type      = document.getElementById('tt-type').value;
+    const classId   = document.getElementById('tt-class').value;
+    const teacherId = document.getElementById('tt-teacher').value;
+    const term      = document.getElementById('tt-term').value;
+    const file      = document.getElementById('tt-file').files[0];
+    if (!title || !file) { showToast('Please fill all fields and select a file.', 'error'); return; }
+    const path = `${type}/${Date.now()}_${file.name}`;
+    const { error: upErr } = await supabase.storage.from('timetables').upload(path, file);
+    if (upErr) { showToast(upErr.message, 'error'); return; }
+    const { data: { publicUrl } } = supabase.storage.from('timetables').getPublicUrl(path);
+    const { error } = await supabase.from('timetables').insert({
+        title, type, term, file_url: publicUrl,
+        class_id: classId || null, teacher_id: teacherId || null,
+        academic_year_id: academicYearId, uploaded_by: profile.id
+    });
+    if (error) { showToast(error.message, 'error'); return; }
+    showToast('Timetable uploaded!');
+    hideModal('modal-upload-timetable');
+    loadTimetables();
+}
+
+// ---- RESULTS ----
+async function loadResults() {
+    const term = document.getElementById('results-filter-term').value;
+    const { data } = await supabase.from('exam_results')
+        .select('*, students(full_name), subjects(name)')
+        .eq('term', term)
+        .order('created_at', { ascending:false });
+    const statusColors = { draft:'bg-gray-100 text-gray-600', submitted:'bg-yellow-100 text-yellow-700', published:'bg-green-100 text-green-700' };
+    document.getElementById('results-table').innerHTML = data?.length
+        ? data.map(r => `<tr class="hover:bg-gray-50">
+            <td class="px-4 py-3 text-sm text-gray-800">${r.students?.full_name || '—'}</td>
+            <td class="px-4 py-3 text-sm text-gray-600">${r.subjects?.name || '—'}</td>
+            <td class="px-4 py-3 text-sm font-medium text-gray-800">${r.marks}</td>
+            <td class="px-4 py-3 text-sm font-bold text-indigo-600">${r.grade || '—'}</td>
+            <td class="px-4 py-3"><span class="px-2 py-1 rounded-full text-xs ${statusColors[r.status]}">${r.status}</span></td>
+            <td class="px-4 py-3">${r.status === 'submitted'
+                ? `<button onclick="publishSingle('${r.id}')" class="text-xs text-green-600 hover:text-green-800 font-medium">Publish</button>`
+                : '—'}</td>
+            </tr>`).join('')
+        : '<tr><td colspan="6" class="px-4 py-4 text-center text-gray-400 text-sm">No results found.</td></tr>';
+}
+
+window.publishSingle = async function(id) {
+    const { error } = await supabase.from('exam_results').update({ status:'published', published_at: new Date().toISOString() }).eq('id', id);
+    if (error) { showToast(error.message, 'error'); return; }
+    showToast('Result published!');
+    loadResults();
+}
+
+window.publishResults = async function() {
+    const term = document.getElementById('results-filter-term').value;
+    const { error } = await supabase.from('exam_results').update({ status:'published', published_at: new Date().toISOString() }).eq('status','submitted').eq('term', term);
+    if (error) { showToast(error.message, 'error'); return; }
+    showToast('All submitted results published!');
+    loadResults();
+}
+
+// ---- FEES ----
+async function loadFees() {
+    const { data: fs } = await supabase.from('fee_structure').select('*').eq('academic_year_id', academicYearId).order('term');
+    document.getElementById('fee-structure-list').innerHTML = fs?.length
+        ? fs.map(f => `<div class="flex items-center justify-between py-3 border-b border-gray-100 last:border-0">
+            <div><p class="text-sm font-medium text-gray-800">${f.term} — ${f.student_type}</p><p class="text-xs text-gray-400">${f.description || ''}</p></div>
+            <span class="text-sm font-bold text-indigo-700">${formatKES(f.amount)}</span></div>`).join('')
+        : '<p class="text-gray-400 text-sm">No fee structure set.</p>';
+
+    const { data: payments } = await supabase.from('fee_payments').select('*, students(full_name)').order('created_at', { ascending:false }).limit(10);
+    document.getElementById('payments-list').innerHTML = payments?.length
+        ? payments.map(p => `<div class="flex items-center justify-between py-3 border-b border-gray-100 last:border-0">
+            <div><p class="text-sm font-medium text-gray-800">${p.students?.full_name || '—'}</p>
+            <p class="text-xs text-gray-400">${p.term} · ${p.payment_method} · ${formatDate(p.payment_date)}</p></div>
+            <span class="text-sm font-bold text-green-600">${formatKES(p.amount_paid)}</span></div>`).join('')
+        : '<p class="text-gray-400 text-sm">No payments recorded.</p>';
+
+    const { data: students } = await supabase.from('students').select('id,full_name').order('full_name');
+    document.getElementById('p-student').innerHTML = '<option value="">Select Student</option>' + (students||[]).map(s=>`<option value="${s.id}">${s.full_name}</option>`).join('');
+}
+
+window.saveFeeStructure = async function() {
+    const term   = document.getElementById('fs-term').value;
+    const type   = document.getElementById('fs-type').value;
+    const amount = parseFloat(document.getElementById('fs-amount').value);
+    const desc   = document.getElementById('fs-desc').value.trim();
+    if (!amount) { showToast('Please enter an amount.', 'error'); return; }
+    const { error } = await supabase.from('fee_structure').upsert({
+        academic_year_id: academicYearId, term, student_type: type, amount, description: desc || null
+    }, { onConflict: 'academic_year_id,term,student_type' });
+    if (error) { showToast(error.message, 'error'); return; }
+    showToast('Fee structure saved!');
+    hideModal('modal-fee-structure');
+    loadFees();
+}
+
+window.recordPayment = async function() {
+    const studentId = document.getElementById('p-student').value;
+    const term      = document.getElementById('p-term').value;
+    const amount    = parseFloat(document.getElementById('p-amount').value);
+    const method    = document.getElementById('p-method').value;
+    const ref       = document.getElementById('p-ref').value.trim();
+    const date      = document.getElementById('p-date').value;
+    if (!studentId || !amount || !date) { showToast('Please fill all required fields.', 'error'); return; }
+    const { error } = await supabase.from('fee_payments').insert({
+        student_id: studentId, academic_year_id: academicYearId, term,
+        amount_paid: amount, payment_method: method,
+        transaction_ref: ref || null, payment_date: date, received_by: profile.id
+    });
+    if (error) { showToast(error.message, 'error'); return; }
+    showToast('Payment recorded!');
+    hideModal('modal-record-payment');
+    loadFees();
+}
+
+// ---- NEWS ----
+async function loadNews() {
+    const { data } = await supabase.from('news_announcements').select('*').order('created_at', { ascending:false });
+    const typeColors = { urgent:'bg-red-100 text-red-700', general:'bg-indigo-100 text-indigo-700', event:'bg-green-100 text-green-700', fee:'bg-yellow-100 text-yellow-700', result:'bg-purple-100 text-purple-700' };
+    document.getElementById('news-list').innerHTML = data?.length
+        ? data.map(n => `<div class="flex items-start justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
+            <div class="flex-1">
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="px-2 py-0.5 rounded-full text-xs ${typeColors[n.type]}">${n.type}</span>
+                    <span class="text-xs text-gray-400">${formatDate(n.created_at)}</span>
+                    ${n.is_published ? '<span class="text-xs text-green-600 font-medium">● Published</span>' : '<span class="text-xs text-gray-400">Draft</span>'}
+                </div>
+                <p class="text-sm font-medium text-gray-800">${n.title}</p>
+                <p class="text-xs text-gray-500 mt-1 line-clamp-2">${n.content}</p>
+            </div>
+            <div class="flex gap-2 ml-4">
+                ${!n.is_published ? `<button onclick="publishNews('${n.id}')" class="text-xs text-green-600 hover:text-green-800 font-medium">Publish</button>` : ''}
+                <button onclick="deleteNews('${n.id}')" class="text-xs text-red-500 hover:text-red-700 font-medium">Delete</button>
+            </div></div>`).join('')
+        : '<p class="text-gray-400 text-sm">No announcements yet.</p>';
+}
+
+window.postNews = async function() {
+    const title   = document.getElementById('n-title').value.trim();
+    const type    = document.getElementById('n-type').value;
+    const content = document.getElementById('n-content').value.trim();
+    const publish = document.getElementById('n-publish').checked;
+    if (!title || !content) { showToast('Please fill all fields.', 'error'); return; }
+    const { error } = await supabase.from('news_announcements').insert({
+        title, type, content, posted_by: profile.id,
+        is_published: publish, published_at: publish ? new Date().toISOString() : null
+    });
+    if (error) { showToast(error.message, 'error'); return; }
+    showToast('Announcement posted!');
+    hideModal('modal-add-news');
+    loadNews();
+}
+
+window.publishNews = async function(id) {
+    await supabase.from('news_announcements').update({ is_published:true, published_at: new Date().toISOString() }).eq('id', id);
+    showToast('Announcement published!');
+    loadNews();
+}
+
+window.deleteNews = async function(id) {
+    if (!confirm('Delete this announcement?')) return;
+    await supabase.from('news_announcements').delete().eq('id', id);
+    showToast('Deleted.', 'info');
+    loadNews();
+}
+
+// ---- DOWNLOADS ----
+async function loadDownloads() {
+    const { data } = await supabase.from('downloads').select('*').order('created_at', { ascending:false });
+    await loadDownloadStudentOptions();
+    document.getElementById('downloads-list').innerHTML = data?.length
+        ? data.map(d => `<div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
+            <div>
+                <p class="text-sm font-medium text-gray-800">${d.title}</p>
+                <p class="text-xs text-gray-400 mt-1">${d.category} · ${formatDate(d.created_at)}</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="${d.file_url}" target="_blank" class="text-indigo-600 text-sm hover:text-indigo-800">
+                    <i data-feather="download" class="w-4 h-4"></i>
+                </a>
+                <button onclick="deleteDownload('${d.id}')" class="text-red-500 hover:text-red-700">
+                    <i data-feather="trash-2" class="w-4 h-4"></i>
+                </button>
+            </div></div>`).join('')
+        : '<p class="text-gray-400 text-sm">No files uploaded yet.</p>';
+    replaceIcons();
+}
+
+async function loadDownloadStudentOptions() {
+    const select = document.getElementById('d-student');
+    if (!select || select.options.length > 1) return;
+
+    const { data } = await supabase
+        .from('students')
+        .select('id,admission_no,full_name')
+        .order('full_name');
+
+    select.innerHTML = '<option value="">Attach to student report form</option>';
+    (data || []).forEach(student => {
+        const option = document.createElement('option');
+        option.value = student.id;
+        option.dataset.admission = student.admission_no || '';
+        option.dataset.name = student.full_name || '';
+        option.textContent = `${student.full_name} (${student.admission_no || 'No adm no'})`;
+        select.appendChild(option);
+    });
+}
+
+window.updateDownloadFileName = function() {
+    const file = document.getElementById('d-file').files[0];
+    document.getElementById('d-filename').textContent = file ? file.name : '';
+}
+
+window.uploadDownload = async function() {
+    let title      = document.getElementById('d-title').value.trim();
+    let desc       = document.getElementById('d-desc').value.trim();
+    const category = document.getElementById('d-category').value;
+    const studentSelect = document.getElementById('d-student');
+    const studentId = studentSelect.value;
+    const selectedStudent = studentSelect.selectedOptions[0];
+    const term = document.getElementById('d-term').value;
+    const file     = document.getElementById('d-file').files[0];
+    if (!file) { showToast('Please select a file.', 'error'); return; }
+
+    if (studentId) {
+        const studentName = selectedStudent.dataset.name || selectedStudent.textContent;
+        const admissionNo = selectedStudent.dataset.admission || '';
+        title = title || `Report Form - ${studentName} - ${term}`;
+        desc = [
+            'report_form',
+            `student_id:${studentId}`,
+            admissionNo ? `admission_no:${admissionNo}` : '',
+            `student:${studentName}`,
+            `term:${term}`,
+            desc
+        ].filter(Boolean).join(' | ');
+    }
+
+    if (!title) { showToast('Please enter a file title.', 'error'); return; }
+    const path = `${category}/${Date.now()}_${file.name}`;
+    const { error: upErr } = await supabase.storage.from('downloads').upload(path, file);
+    if (upErr) { showToast(upErr.message, 'error'); return; }
+    const { data: { publicUrl } } = supabase.storage.from('downloads').getPublicUrl(path);
+    const { error } = await supabase.from('downloads').insert({
+        title, description: desc || null, category, file_url: publicUrl, uploaded_by: profile.id
+    });
+    if (error) { showToast(error.message, 'error'); return; }
+    showToast('File uploaded!');
+    hideModal('modal-add-download');
+    loadDownloads();
+}
+
+window.deleteDownload = async function(id) {
+    if (!confirm('Delete this file?')) return;
+    await supabase.from('downloads').delete().eq('id', id);
+    showToast('Deleted.', 'info');
+    loadDownloads();
+}
+
+// ---- ADMISSIONS ----
+async function loadAdmissions() {
+    const { data } = await supabase.from('admission_applications').select('*').order('created_at', { ascending:false });
+    const statusColors = { pending:'bg-yellow-100 text-yellow-700', approved:'bg-green-100 text-green-700', rejected:'bg-red-100 text-red-700' };
+    document.getElementById('admissions-table').innerHTML = data?.length
+        ? data.map(a => `<tr class="hover:bg-gray-50">
+            <td class="px-4 py-3 text-sm font-medium text-gray-800">${a.student_name}</td>
+            <td class="px-4 py-3 text-sm text-gray-600">${a.parent_name}</td>
+            <td class="px-4 py-3 text-sm text-gray-600">${a.parent_phone}</td>
+            <td class="px-4 py-3 text-sm text-gray-600">${a.kcpe_marks || '—'}</td>
+            <td class="px-4 py-3 text-sm text-gray-600 capitalize">${a.student_type}</td>
+            <td class="px-4 py-3"><span class="px-2 py-1 rounded-full text-xs ${statusColors[a.status]}">${a.status}</span></td>
+            <td class="px-4 py-3 flex gap-2">
+                ${a.status === 'pending'
+                    ? `<button onclick="reviewApp('${a.id}','approved')" class="text-xs text-green-600 hover:text-green-800 font-medium">Approve</button>
+                       <button onclick="reviewApp('${a.id}','rejected')" class="text-xs text-red-500 hover:text-red-700 font-medium">Reject</button>`
+                    : '—'}
+            </td></tr>`).join('')
+        : '<tr><td colspan="7" class="px-4 py-4 text-center text-gray-400 text-sm">No applications found.</td></tr>';
+}
+
+window.reviewApp = async function(id, status) {
+    await supabase.from('admission_applications').update({ status, reviewed_by: profile.id, reviewed_at: new Date().toISOString() }).eq('id', id);
+    showToast(`Application ${status}!`, status === 'approved' ? 'success' : 'info');
+    loadAdmissions();
+}
+
+init();
+</script>
+
+<script src="https://unpkg.com/feather-icons"></script>
+</body>
+</html>

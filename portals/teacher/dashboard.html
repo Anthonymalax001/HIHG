@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard - Kisasi Secondary School</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        .fixed.inset-0 > .bg-white {
+            max-height: calc(100vh - 2rem);
+            overflow-y: auto;
+        }
+
+        @media (max-width: 640px) {
+            section > div.bg-white,
+            section > div.grid > div.bg-white {
+                padding: 1rem;
+            }
+
+            section .flex.items-center.justify-between,
+            section .flex.gap-3 {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: .75rem;
+            }
+
+            section .flex.items-center.justify-between button,
+            section .flex.items-center.justify-between select,
+            section .flex.gap-3 select {
+                width: 100%;
+                justify-content: center;
+            }
+
+            table {
+                min-width: 720px;
+            }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased bg-gray-100">
+
+<div class="flex min-h-screen lg:h-screen lg:overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-64 bg-indigo-900 text-white flex flex-col fixed inset-y-0 left-0 z-30 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-xl lg:shadow-none">
+        <div class="px-6 py-5 border-b border-indigo-800 flex items-start justify-between gap-3">
+            <div>
+                <h1 class="text-lg font-bold">Kisasi Secondary</h1>
+                <p class="text-xs text-indigo-300 mt-1">Teacher Portal</p>
+            </div>
+            <button onclick="closeSidebar()" class="lg:hidden text-indigo-200 hover:text-white">
+                <i data-feather="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+        <nav class="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
+            <a href="#" onclick="showSection('overview', this)" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium bg-indigo-800 text-white">
+                <i data-feather="grid" class="w-4 h-4"></i> Overview
+            </a>
+            <a href="#" onclick="showSection('timetables', this)" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-indigo-200 hover:bg-indigo-800 hover:text-white transition">
+                <i data-feather="calendar" class="w-4 h-4"></i> My Timetables
+            </a>
+            <a href="#" onclick="showSection('results', this)" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-indigo-200 hover:bg-indigo-800 hover:text-white transition">
+                <i data-feather="edit" class="w-4 h-4"></i> Post Results
+            </a>
+            <a href="#" onclick="showSection('attendance', this)" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-indigo-200 hover:bg-indigo-800 hover:text-white transition">
+                <i data-feather="check-square" class="w-4 h-4"></i> Lesson Attendance
+            </a>
+            <a href="#" onclick="showSection('students', this)" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-indigo-200 hover:bg-indigo-800 hover:text-white transition">
+                <i data-feather="users" class="w-4 h-4"></i> My Students
+            </a>
+            <a href="#" onclick="showSection('news', this)" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-indigo-200 hover:bg-indigo-800 hover:text-white transition">
+                <i data-feather="bell" class="w-4 h-4"></i> News & Announcements
+            </a>
+        </nav>
+        <div class="px-4 py-4 border-t border-indigo-800">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-8 h-8 bg-indigo-600 rounded-full flex items-center justify-center">
+                    <i data-feather="user" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <p id="teacher-name" class="text-sm font-medium">Teacher</p>
+                    <p class="text-xs text-indigo-300">Teacher</p>
+                </div>
+            </div>
+            <button onclick="handleSignOut()" class="w-full flex items-center gap-2 px-3 py-2 text-sm text-indigo-200 hover:text-white hover:bg-indigo-800 rounded-lg transition">
+                <i data-feather="log-out" class="w-4 h-4"></i> Sign Out
+            </button>
+        </div>
+    </aside>
+    <div id="sidebar-overlay" onclick="closeSidebar()" class="hidden fixed inset-0 bg-black/40 z-20 lg:hidden"></div>
+
+    <!-- Main -->
+    <main class="ml-0 lg:ml-64 flex-1 min-h-screen lg:overflow-y-auto w-full min-w-0">
+        <header class="bg-white shadow-sm px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between sticky top-0 z-20 gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <button onclick="toggleSidebar()" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50">
+                    <i data-feather="menu" class="w-5 h-5"></i>
+                </button>
+                <h2 id="page-title" class="text-lg sm:text-xl font-bold text-gray-800 truncate">Overview</h2>
+            </div>
+            <span class="hidden sm:inline text-sm text-gray-500 whitespace-nowrap" id="current-date"></span>
+        </header>
+
+        <div class="p-4 sm:p-6 lg:p-8">
+
+            <!-- OVERVIEW -->
+            <section id="section-overview">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="bg-indigo-100 p-3 rounded-lg w-fit mb-4">
+                            <i data-feather="users" class="text-indigo-600 w-6 h-6"></i>
+                        </div>
+                        <p class="text-2xl font-bold text-gray-800" id="stat-students">—</p>
+                        <p class="text-sm text-gray-500 mt-1">My Students</p>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="bg-green-100 p-3 rounded-lg w-fit mb-4">
+                            <i data-feather="book-open" class="text-green-600 w-6 h-6"></i>
+                        </div>
+                        <p class="text-2xl font-bold text-gray-800" id="stat-subjects">—</p>
+                        <p class="text-sm text-gray-500 mt-1">Subjects Teaching</p>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="bg-yellow-100 p-3 rounded-lg w-fit mb-4">
+                            <i data-feather="edit-3" class="text-yellow-600 w-6 h-6"></i>
+                        </div>
+                        <p class="text-2xl font-bold text-gray-800" id="stat-results">—</p>
+                        <p class="text-sm text-gray-500 mt-1">Results Submitted</p>
+                    </div>
+                </div>
+
+                <!-- Recent announcements -->
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Latest Announcements</h3>
+                    <div id="overview-news" class="space-y-3">
+                        <p class="text-gray-400 text-sm">Loading...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TIMETABLES -->
+            <section id="section-timetables" class="hidden">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Personal timetable -->
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                            <i data-feather="user" class="w-5 h-5 text-indigo-600"></i>
+                            My Personal Timetable
+                        </h3>
+                        <div id="my-timetables" class="space-y-3">
+                            <p class="text-gray-400 text-sm">Loading...</p>
+                        </div>
+                    </div>
+                    <!-- Class timetable -->
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                            <i data-feather="book-open" class="w-5 h-5 text-indigo-600"></i>
+                            My Class Timetables
+                        </h3>
+                        <div id="class-timetables" class="space-y-3">
+                            <p class="text-gray-400 text-sm">Loading...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RESULTS -->
+            <section id="section-results" class="hidden">
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800">Post Exam Results</h3>
+                        <button onclick="showModal('modal-post-result')" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition flex items-center gap-2">
+                            <i data-feather="plus" class="w-4 h-4"></i> Add Result
+                        </button>
+                    </div>
+
+                    <!-- Filters -->
+                    <div class="flex gap-3 mb-6">
+                        <select id="r-filter-class" class="border border-gray-300 rounded-lg px-3 py-2 text-sm" onchange="loadMyResults()">
+                            <option value="">All Classes</option>
+                        </select>
+                        <select id="r-filter-term" class="border border-gray-300 rounded-lg px-3 py-2 text-sm" onchange="loadMyResults()">
+                            <option value="Term 1">Term 1</option>
+                            <option value="Term 2">Term 2</option>
+                            <option value="Term 3">Term 3</option>
+                        </select>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead>
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Student</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Subject</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Exam</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Marks</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Grade</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="results-table" class="divide-y divide-gray-100">
+                                <tr><td colspan="7" class="px-4 py-4 text-center text-gray-400 text-sm">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ATTENDANCE -->
+            <section id="section-attendance" class="hidden">
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800">Lesson Attendance Log</h3>
+                        <button onclick="showModal('modal-log-attendance')" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition flex items-center gap-2">
+                            <i data-feather="plus" class="w-4 h-4"></i> Log Lesson
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead>
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Class</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Subject</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Period</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Topic</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Present/Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendance-table" class="divide-y divide-gray-100">
+                                <tr><td colspan="6" class="px-4 py-4 text-center text-gray-400 text-sm">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STUDENTS -->
+            <section id="section-students" class="hidden">
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-6">My Students</h3>
+                    <div class="flex gap-3 mb-4">
+                        <select id="s-filter-class" class="border border-gray-300 rounded-lg px-3 py-2 text-sm" onchange="loadMyStudents()">
+                            <option value="">All My Classes</option>
+                        </select>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead>
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Adm No</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Class</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Gender</th>
+                                </tr>
+                            </thead>
+                            <tbody id="students-table" class="divide-y divide-gray-100">
+                                <tr><td colspan="5" class="px-4 py-4 text-center text-gray-400 text-sm">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- NEWS -->
+            <section id="section-news" class="hidden">
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-6">News & Announcements</h3>
+                    <div id="news-list" class="space-y-4">
+                        <p class="text-gray-400 text-sm">Loading...</p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+</div>
+
+<!-- MODALS -->
+
+<!-- Post Result Modal -->
+<div id="modal-post-result" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold">Post Result</h3>
+            <button onclick="hideModal('modal-post-result')"><i data-feather="x" class="w-5 h-5 text-gray-400"></i></button>
+        </div>
+        <div class="space-y-3">
+            <select id="pr-class" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" onchange="loadStudentsForClass()">
+                <option value="">Select Class</option>
+            </select>
+            <select id="pr-subject" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <option value="">Select Subject</option>
+            </select>
+            <select id="pr-student" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <option value="">Select Student</option>
+            </select>
+            <select id="pr-term" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <option value="Term 1">Term 1</option>
+                <option value="Term 2">Term 2</option>
+                <option value="Term 3">Term 3</option>
+            </select>
+            <select id="pr-exam-type" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <option value="cat1">CAT 1</option>
+                <option value="cat2">CAT 2</option>
+                <option value="mid_term">Mid Term</option>
+                <option value="end_term">End Term</option>
+            </select>
+            <input id="pr-marks" type="number" min="0" max="100" placeholder="Marks (0-100)" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            <input id="pr-remarks" type="text" placeholder="Remarks (optional)" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+        </div>
+        <div class="flex gap-3 mt-6">
+            <button onclick="hideModal('modal-post-result')" class="flex-1 border border-gray-300 text-gray-700 py-2 rounded-lg text-sm">Cancel</button>
+            <button onclick="submitResult()" class="flex-1 bg-indigo-600 text-white py-2 rounded-lg text-sm hover:bg-indigo-700">Submit Result</button>
+        </div>
+    </div>
+</div>
+
+<!-- Log Attendance Modal -->
+<div id="modal-log-attendance" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold">Log Lesson Attendance</h3>
+            <button onclick="hideModal('modal-log-attendance')"><i data-feather="x" class="w-5 h-5 text-gray-400"></i></button>
+        </div>
+        <div class="space-y-3">
+            <select id="la-class" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <option value="">Select Class</option>
+            </select>
+            <select id="la-subject" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <option value="">Select Subject</option>
+            </select>
+            <input id="la-date" type="date" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            <select id="la-period" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <option value="1">Period 1</option>
+                <option value="2">Period 2</option>
+                <option value="3">Period 3</option>
+                <option value="4">Period 4</option>
+                <option value="5">Period 5</option>
+                <option value="6">Period 6</option>
+                <option value="7">Period 7</option>
+                <option value="8">Period 8</option>
+            </select>
+            <input id="la-topic" type="text" placeholder="Topic Covered" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            <div class="grid grid-cols-2 gap-3">
+                <input id="la-present" type="number" min="0" placeholder="Students Present" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <input id="la-total" type="number" min="0" placeholder="Total Students" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            </div>
+            <textarea id="la-notes" rows="2" placeholder="Additional notes (optional)" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"></textarea>
+        </div>
+        <div class="flex gap-3 mt-6">
+            <button onclick="hideModal('modal-log-attendance')" class="flex-1 border border-gray-300 text-gray-700 py-2 rounded-lg text-sm">Cancel</button>
+            <button onclick="logAttendance()" class="flex-1 bg-indigo-600 text-white py-2 rounded-lg text-sm hover:bg-indigo-700">Submit Log</button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+import { supabase, requireRole, signOut, showToast, formatDate } from '../../js/supabase.js?v=portal-stable-5';
+
+let profile = null;
+let myClasses = [];
+let mySubjects = [];
+let academicYearId = null;
+
+function replaceIcons() {
+    if (window.feather?.replace) window.feather.replace();
+}
+
+function setSidebarOpen(open) {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+    if (!sidebar || !overlay) return;
+    sidebar.classList.toggle('-translate-x-full', !open);
+    overlay.classList.toggle('hidden', !open);
+    document.body.classList.toggle('overflow-hidden', open);
+    replaceIcons();
+}
+
+window.toggleSidebar = function() {
+    const sidebar = document.getElementById('sidebar');
+    setSidebarOpen(sidebar?.classList.contains('-translate-x-full'));
+}
+
+window.closeSidebar = function() {
+    setSidebarOpen(false);
+}
+
+async function init() {
+    profile = await requireRole('teacher');
+    document.getElementById('teacher-name').textContent = profile.full_name;
+    document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-KE', {
+        weekday:'long', day:'numeric', month:'long', year:'numeric'
+    });
+
+    const { data: yr } = await supabase.from('academic_years').select('id').eq('is_current', true).single();
+    academicYearId = yr?.id;
+
+    await loadClassAndSubjectOptions();
+
+    await loadOverview();
+    replaceIcons();
+}
+
+async function loadClassAndSubjectOptions() {
+    const [{ data: assigned }, { data: classes }, { data: subjects }] = await Promise.all([
+        supabase.from('teacher_subjects')
+            .select('class_id, subject_id, classes(id,name), subjects(id,name,code)')
+            .eq('teacher_id', profile.id),
+        supabase.from('classes').select('id,name').order('name'),
+        supabase.from('subjects').select('id,name,code').order('name')
+    ]);
+
+    const assignedClasses = [...new Map((assigned || [])
+        .filter(item => item.classes)
+        .map(item => [item.class_id, item.classes])).values()];
+    const assignedSubjects = [...new Map((assigned || [])
+        .filter(item => item.subjects)
+        .map(item => [item.subject_id, item.subjects])).values()];
+
+    myClasses = (classes || []).length ? classes : assignedClasses;
+    mySubjects = (subjects || []).length ? subjects : assignedSubjects;
+}
+
+window.showSection = function(name, el) {
+    document.querySelectorAll('[id^="section-"]').forEach(s => s.classList.add('hidden'));
+    document.getElementById(`section-${name}`).classList.remove('hidden');
+    document.getElementById('page-title').textContent = name.charAt(0).toUpperCase() + name.slice(1);
+    document.querySelectorAll('.nav-item').forEach(i => {
+        i.classList.remove('bg-indigo-800','text-white');
+        i.classList.add('text-indigo-200');
+    });
+    el.classList.add('bg-indigo-800','text-white');
+    el.classList.remove('text-indigo-200');
+
+    const loaders = { timetables: loadTimetables, results: loadMyResults, attendance: loadAttendance, students: loadMyStudents, news: loadNews };
+    if (loaders[name]) loaders[name]();
+    closeSidebar();
+    replaceIcons();
+}
+
+window.handleSignOut = () => signOut();
+window.showModal = function(id) { document.getElementById(id).classList.remove('hidden'); replaceIcons(); }
+window.hideModal = function(id) { document.getElementById(id).classList.add('hidden'); }
+
+// ---- OVERVIEW ----
+async function loadOverview() {
+    const classIds = myClasses.map(c => c.id);
+
+    const [{ count: sc }, { count: rc }] = await Promise.all([
+        classIds.length
+            ? supabase.from('students').select('*', { count:'exact', head:true }).in('class_id', classIds)
+            : Promise.resolve({ count: 0 }),
+        supabase.from('exam_results').select('*', { count:'exact', head:true }).eq('submitted_by', profile.id),
+    ]);
+
+    document.getElementById('stat-students').textContent = sc ?? 0;
+    document.getElementById('stat-subjects').textContent = mySubjects.length;
+    document.getElementById('stat-results').textContent = rc ?? 0;
+
+    const { data: news } = await supabase.from('news_announcements')
+        .select('title,type,content,published_at')
+        .eq('is_published', true)
+        .order('published_at', { ascending:false })
+        .limit(5);
+
+    const typeColors = { urgent:'bg-red-100 text-red-700', general:'bg-indigo-100 text-indigo-700', event:'bg-green-100 text-green-700', fee:'bg-yellow-100 text-yellow-700', result:'bg-purple-100 text-purple-700' };
+    document.getElementById('overview-news').innerHTML = news?.length
+        ? news.map(n => `<div class="p-4 border border-gray-100 rounded-lg">
+            <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs px-2 py-0.5 rounded-full ${typeColors[n.type]}">${n.type}</span>
+                <span class="text-xs text-gray-400">${formatDate(n.published_at)}</span>
+            </div>
+            <p class="text-sm font-medium text-gray-800">${n.title}</p>
+            <p class="text-xs text-gray-500 mt-1">${n.content.substring(0,100)}${n.content.length > 100 ? '...' : ''}</p>
+            </div>`).join('')
+        : '<p class="text-gray-400 text-sm">No announcements yet.</p>';
+}
+
+// ---- TIMETABLES ----
+async function loadTimetables() {
+    const classIds = myClasses.map(c => c.id);
+
+    const { data: personal } = await supabase.from('timetables')
+        .select('*').eq('teacher_id', profile.id).order('created_at', { ascending:false });
+
+    document.getElementById('my-timetables').innerHTML = personal?.length
+        ? personal.map(t => `<div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
+            <div>
+                <p class="text-sm font-medium text-gray-800">${t.title}</p>
+                <p class="text-xs text-gray-400 mt-1">${t.term || ''} · ${formatDate(t.created_at)}</p>
+            </div>
+            <a href="${t.file_url}" target="_blank" class="flex items-center gap-1 text-indigo-600 text-sm hover:text-indigo-800">
+                <i data-feather="download" class="w-4 h-4"></i> Download
+            </a></div>`).join('')
+        : '<p class="text-gray-400 text-sm">No personal timetable uploaded yet.</p>';
+
+    if (classIds.length) {
+        const { data: classTTs } = await supabase.from('timetables')
+            .select('*, classes(name)').eq('type','class').in('class_id', classIds).order('created_at', { ascending:false });
+
+        document.getElementById('class-timetables').innerHTML = classTTs?.length
+            ? classTTs.map(t => `<div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
+                <div>
+                    <p class="text-sm font-medium text-gray-800">${t.title}</p>
+                    <p class="text-xs text-gray-400 mt-1">${t.classes?.name || ''} · ${t.term || ''}</p>
+                </div>
+                <a href="${t.file_url}" target="_blank" class="flex items-center gap-1 text-indigo-600 text-sm hover:text-indigo-800">
+                    <i data-feather="download" class="w-4 h-4"></i> Download
+                </a></div>`).join('')
+            : '<p class="text-gray-400 text-sm">No class timetables uploaded yet.</p>';
+    } else {
+        document.getElementById('class-timetables').innerHTML = '<p class="text-gray-400 text-sm">No classes assigned yet.</p>';
+    }
+    replaceIcons();
+}
+
+// ---- RESULTS ----
+window.loadMyResults = async function() {
+    const classFilter = document.getElementById('r-filter-class').value;
+    const term = document.getElementById('r-filter-term').value;
+
+    // Populate class filter dropdown
+    const sel = document.getElementById('r-filter-class');
+    if (sel.options.length <= 1) {
+        myClasses.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c.id; opt.textContent = c.name;
+            sel.appendChild(opt);
+        });
+    }
+
+    let query = supabase.from('exam_results')
+        .select('*, students(full_name), subjects(name), classes(name)')
+        .eq('submitted_by', profile.id)
+        .eq('term', term)
+        .order('created_at', { ascending:false });
+
+    if (classFilter) query = query.eq('class_id', classFilter);
+    const { data } = await query;
+
+    const statusColors = { draft:'bg-gray-100 text-gray-600', submitted:'bg-yellow-100 text-yellow-700', published:'bg-green-100 text-green-700' };
+    document.getElementById('results-table').innerHTML = data?.length
+        ? data.map(r => `<tr class="hover:bg-gray-50">
+            <td class="px-4 py-3 text-sm text-gray-800">${r.students?.full_name || '—'}</td>
+            <td class="px-4 py-3 text-sm text-gray-600">${r.subjects?.name || '—'}</td>
+            <td class="px-4 py-3 text-sm text-gray-600">${r.exam_type}</td>
+            <td class="px-4 py-3 text-sm font-medium text-gray-800">${r.marks}</td>
+            <td class="px-4 py-3 text-sm font-bold text-indigo-600">${r.grade || '—'}</td>
+            <td class="px-4 py-3"><span class="px-2 py-1 rounded-full text-xs ${statusColors[r.status]}">${r.status}</span></td>
+            <td class="px-4 py-3">
+                ${r.status === 'draft'
+                    ? `<button onclick="submitForReview('${r.id}')" class="text-xs text-indigo-600 hover:text-indigo-800 font-medium">Submit for Review</button>`
+                    : '—'}
+            </td></tr>`).join('')
+        : '<tr><td colspan="7" class="px-4 py-4 text-center text-gray-400 text-sm">No results yet.</td></tr>';
+}
+
+// Populate modal dropdowns
+window.loadStudentsForClass = async function() {
+    const classId = document.getElementById('pr-class').value;
+    const studentSelect = document.getElementById('pr-student');
+    studentSelect.innerHTML = '<option value="">Select Student</option>';
+    if (!classId) return;
+
+    const { data, error } = await supabase
+        .from('students')
+        .select('id,full_name,admission_no')
+        .eq('class_id', classId)
+        .order('full_name');
+
+    if (error) {
+        showToast(error.message, 'error');
+        return;
+    }
+
+    if (!data?.length) {
+        studentSelect.innerHTML = '<option value="">No students found in this class</option>';
+        return;
+    }
+
+    data.forEach(student => {
+        const option = document.createElement('option');
+        option.value = student.id;
+        option.textContent = student.admission_no
+            ? `${student.full_name} (${student.admission_no})`
+            : student.full_name;
+        studentSelect.appendChild(option);
+    });
+}
+
+window.submitResult = async function() {
+    const classId   = document.getElementById('pr-class').value;
+    const subjectId = document.getElementById('pr-subject').value;
+    const studentId = document.getElementById('pr-student').value;
+    const term      = document.getElementById('pr-term').value;
+    const examType  = document.getElementById('pr-exam-type').value;
+    const marks     = parseFloat(document.getElementById('pr-marks').value);
+    const remarks   = document.getElementById('pr-remarks').value.trim();
+
+    if (!classId || !subjectId || !studentId || isNaN(marks)) {
+        showToast('Please fill all required fields.', 'error'); return;
+    }
+
+    const { data: yr } = await supabase.from('academic_years').select('id').eq('is_current',true).single();
+
+    const { error } = await supabase.from('exam_results').upsert({
+        student_id: studentId, subject_id: subjectId, class_id: classId,
+        academic_year_id: yr.id, term, exam_type: examType, marks,
+        remarks: remarks || null, submitted_by: profile.id, status: 'draft'
+    }, { onConflict: 'student_id,subject_id,academic_year_id,term,exam_type' });
+
+    if (error) { showToast(error.message, 'error'); return; }
+    showToast('Result saved as draft!');
+    hideModal('modal-post-result');
+    loadMyResults();
+}
+
+window.submitForReview = async function(id) {
+    const { error } = await supabase.from('exam_results').update({ status:'submitted' }).eq('id', id);
+    if (error) { showToast(error.message, 'error'); return; }
+    showToast('Result submitted for review!');
+    loadMyResults();
+}
+
+// Populate result modal class/subject dropdowns
+async function populateResultModal() {
+    if (!myClasses.length || !mySubjects.length) {
+        await loadClassAndSubjectOptions();
+    }
+
+    const classSel = document.getElementById('pr-class');
+    classSel.innerHTML = '<option value="">Select Class</option>';
+    myClasses.forEach(c => {
+        const option = document.createElement('option');
+        option.value = c.id;
+        option.textContent = c.name;
+        classSel.appendChild(option);
+    });
+
+    const subSel = document.getElementById('pr-subject');
+    subSel.innerHTML = '<option value="">Select Subject</option>';
+    mySubjects.forEach(s => {
+        const option = document.createElement('option');
+        option.value = s.id;
+        option.textContent = s.code ? `${s.name} (${s.code})` : s.name;
+        subSel.appendChild(option);
+    });
+
+    document.getElementById('pr-student').innerHTML = '<option value="">Select Student</option>';
+}
+
+// ---- ATTENDANCE ----
+async function loadAttendance() {
+    const { data } = await supabase.from('lesson_attendance')
+        .select('*, classes(name), subjects(name)')
+        .eq('teacher_id', profile.id)
+        .order('lesson_date', { ascending:false })
+        .limit(50);
+
+    document.getElementById('attendance-table').innerHTML = data?.length
+        ? data.map(a => `<tr class="hover:bg-gray-50">
+            <td class="px-4 py-3 text-sm text-gray-800">${formatDate(a.lesson_date)}</td>
+            <td class="px-4 py-3 text-sm text-gray-600">${a.classes?.name || '—'}</td>
+            <td class="px-4 py-3 text-sm text-gray-600">${a.subjects?.name || '—'}</td>
+            <td class="px-4 py-3 text-sm text-gray-600">Period ${a.period}</td>
+            <td class="px-4 py-3 text-sm text-gray-600">${a.topic_covered || '—'}</td>
+            <td class="px-4 py-3 text-sm font-medium text-gray-800">${a.students_present}/${a.total_students}</td>
+            </tr>`).join('')
+        : '<tr><td colspan="6" class="px-4 py-4 text-center text-gray-400 text-sm">No attendance logs yet.</td></tr>';
+
+    // Populate modal dropdowns
+    const classSel = document.getElementById('la-class');
+    classSel.innerHTML = '<option value="">Select Class</option>' + myClasses.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+    const subSel = document.getElementById('la-subject');
+    subSel.innerHTML = '<option value="">Select Subject</option>' + mySubjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+
+    // Default date to today
+    document.getElementById('la-date').value = new Date().toISOString().split('T')[0];
+}
+
+window.logAttendance = async function() {
+    const classId   = document.getElementById('la-class').value;
+    const subjectId = document.getElementById('la-subject').value;
+    const date      = document.getElementById('la-date').value;
+    const period    = parseInt(document.getElementById('la-period').value);
+    const topic     = document.getElementById('la-topic').value.trim();
+    const present   = parseInt(document.getElementById('la-present').value);
+    const total     = parseInt(document.getElementById('la-total').value);
+    const notes     = document.getElementById('la-notes').value.trim();
+
+    if (!classId || !subjectId || !date || isNaN(present) || isNaN(total)) {
+        showToast('Please fill all required fields.', 'error'); return;
+    }
+
+    const { error } = await supabase.from('lesson_attendance').insert({
+        teacher_id: profile.id, class_id: classId, subject_id: subjectId,
+        lesson_date: date, period, topic_covered: topic || null,
+        students_present: present, total_students: total, notes: notes || null
+    });
+
+    if (error) { showToast(error.message, 'error'); return; }
+    showToast('Lesson logged successfully!');
+    hideModal('modal-log-attendance');
+    loadAttendance();
+}
+
+// ---- STUDENTS ----
+window.loadMyStudents = async function() {
+    const classFilter = document.getElementById('s-filter-class').value;
+    const classIds = myClasses.map(c => c.id);
+
+    const sel = document.getElementById('s-filter-class');
+    if (sel.options.length <= 1) {
+        myClasses.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c.id; opt.textContent = c.name;
+            sel.appendChild(opt);
+        });
+    }
+
+    if (!classIds.length) {
+        document.getElementById('students-table').innerHTML = '<tr><td colspan="5" class="px-4 py-4 text-center text-gray-400 text-sm">No classes assigned yet.</td></tr>';
+        return;
+    }
+
+    let query = supabase.from('students').select('*, classes(name)').in('class_id', classIds).order('full_name');
+    if (classFilter) query = query.eq('class_id', classFilter);
+    const { data } = await query;
+
+    document.getElementById('students-table').innerHTML = data?.length
+        ? data.map(s => `<tr class="hover:bg-gray-50">
+            <td class="px-4 py-3 text-sm font-mono text-gray-700">${s.admission_no}</td>
+            <td class="px-4 py-3 text-sm font-medium text-gray-800">${s.full_name}</td>
+            <td class="px-4 py-3 text-sm text-gray-600">${s.classes?.name || '—'}</td>
+            <td class="px-4 py-3 text-sm text-gray-600 capitalize">${s.student_type}</td>
+            <td class="px-4 py-3 text-sm text-gray-600 capitalize">${s.gender}</td>
+            </tr>`).join('')
+        : '<tr><td colspan="5" class="px-4 py-4 text-center text-gray-400 text-sm">No students found.</td></tr>';
+}
+
+// ---- NEWS ----
+async function loadNews() {
+    const { data } = await supabase.from('news_announcements')
+        .select('*').eq('is_published', true)
+        .order('published_at', { ascending:false });
+
+    const typeColors = { urgent:'bg-red-100 text-red-700', general:'bg-indigo-100 text-indigo-700', event:'bg-green-100 text-green-700', fee:'bg-yellow-100 text-yellow-700', result:'bg-purple-100 text-purple-700' };
+    document.getElementById('news-list').innerHTML = data?.length
+        ? data.map(n => `<div class="p-5 border border-gray-200 rounded-lg hover:bg-gray-50">
+            <div class="flex items-center gap-2 mb-2">
+                <span class="text-xs px-2 py-0.5 rounded-full ${typeColors[n.type]}">${n.type}</span>
+                <span class="text-xs text-gray-400">${formatDate(n.published_at)}</span>
+            </div>
+            <p class="text-sm font-semibold text-gray-800">${n.title}</p>
+            <p class="text-sm text-gray-600 mt-2">${n.content}</p>
+            </div>`).join('')
+        : '<p class="text-gray-400 text-sm">No announcements yet.</p>';
+}
+
+// Populate modal on open
+const origShowModal = window.showModal;
+window.showModal = function(id) {
+    if (id === 'modal-post-result') populateResultModal();
+    origShowModal(id);
+}
+
+init();
+</script>
+
+<script src="https://unpkg.com/feather-icons"></script>
+</body>
+</html>
