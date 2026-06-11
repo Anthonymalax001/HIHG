@@ -27,9 +27,8 @@ export async function getProfile() {
 
 function loginUrlForRoles(roles) {
   const isAdminOnly = roles.length === 1 && roles[0] === 'admin';
-  return BASE + (isAdminOnly ? 'admin/' : 'login.html');
+  return BASE + (isAdminOnly ? 'admin' : 'login.html');
 }
-
 export async function requireRole(allowedRoles) {
   const roles = Array.isArray(allowedRoles) ? allowedRoles : [allowedRoles];
   const loginUrl = loginUrlForRoles(roles);

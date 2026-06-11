@@ -227,11 +227,12 @@
                 return;
             }
 
-            // ?admin=1 — old admin link; admin now has its own hidden route.
-            if (isAdminMode) {
-                window.location.replace('admin/');
-                return;
-            }
+            // Legacy admin links
+if (isAdminMode) {
+    await supabase.auth.signOut();
+    switchTab('teacher');
+    return;
+}
 
             // Normal direct visit: clear any saved session so a previous teacher/admin
             // login cannot hijack the Parent / Student tab.
